@@ -1,3 +1,10 @@
+## [1.41.1](https://github.com/riedel28/hotel-dashboard/compare/v1.41.0...v1.41.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **backend:** harden auth session handling, rate limiting, and env parsing ([b220e95](https://github.com/riedel28/hotel-dashboard/commit/b220e9569b40e2d0990b66d8bf022874642400c4))
+
 # [1.41.0](https://github.com/riedel28/hotel-dashboard/compare/v1.40.0...v1.41.0) (2026-11-03)
 
 
