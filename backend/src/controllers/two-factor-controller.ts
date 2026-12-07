@@ -1,4 +1,4 @@
-import { and, count, eq, isNull } from 'drizzle-orm';
+import { and, count, eq, isNull, sql } from 'drizzle-orm';
 import type { Response } from 'express';
 
 import { db } from '../db/pool';
@@ -228,7 +228,7 @@ async function disable(req: AuthenticatedRequest, res: Response) {
           totp_last_used_at: null,
           // Dropping a factor is a downgrade in account security; anything
           // signed in elsewhere has to prove itself again.
-          token_version: record.token_version + 1,
+          token_version: sql`${users.token_version} + 1`,
           updated_at: new Date()
         })
         .where(eq(users.id, userId));

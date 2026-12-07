@@ -278,6 +278,39 @@ describe('Two-factor authentication', () => {
         })
         .expect(401);
     });
+
+    test('spends a recovery code only once under concurrent requests', async () => {
+      const codes = await enrol(authToken, userId);
+      const recoveryCode = codes[0]!;
+
+      const [firstLogin, secondLogin] = await Promise.all([
+        request(app)
+          .post('/api/auth/login')
+          .send({ email: userEmail, password: VALID_PASSWORD })
+          .expect(200),
+        request(app)
+          .post('/api/auth/login')
+          .send({ email: userEmail, password: VALID_PASSWORD })
+          .expect(200)
+      ]);
+
+      const statuses = (
+        await Promise.all([
+          request(app).post('/api/auth/login/2fa').send({
+            challenge_token: firstLogin.body.challenge_token,
+            code: recoveryCode
+          }),
+          request(app).post('/api/auth/login/2fa').send({
+            challenge_token: secondLogin.body.challenge_token,
+            code: recoveryCode
+          })
+        ])
+      )
+        .map((res) => res.status)
+        .sort();
+
+      expect(statuses).toEqual([200, 401]);
+    });
   });
 
   describe('password change with 2FA on', () => {

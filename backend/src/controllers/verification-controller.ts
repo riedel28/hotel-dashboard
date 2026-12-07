@@ -1,6 +1,7 @@
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import type { Request, Response } from 'express';
 
+import { isDemoEmail } from '../../../shared/demo';
 import { db } from '../db/pool';
 import { emailVerificationTokens, users } from '../db/schema';
 import { consumeToken, issueToken } from '../db/verification-tokens';
@@ -114,6 +115,10 @@ async function resendVerification(req: Request, res: Response) {
         'If an account with that email exists, a verification email has been sent.'
     };
 
+    if (isDemoEmail(email)) {
+      return res.status(200).json(genericResponse);
+    }
+
     const user = await db.query.users.findFirst({
       columns: { id: true, email_verified: true },
       where: eq(users.email, email)
@@ -191,6 +196,10 @@ async function forgotPassword(req: Request, res: Response) {
   };
 
   try {
+    if (isDemoEmail(email)) {
+      return res.status(200).json(genericResponse);
+    }
+
     const user = await db.query.users.findFirst({
       columns: { id: true, email_verified: true },
       where: eq(users.email, email)
@@ -221,7 +230,11 @@ async function resetPassword(req: Request, res: Response) {
       if (userId === null) return false;
       await tx
         .update(users)
-        .set({ password: hashedPassword, updated_at: new Date() })
+        .set({
+          password: hashedPassword,
+          token_version: sql`${users.token_version} + 1`,
+          updated_at: new Date()
+        })
         .where(eq(users.id, userId));
       return true;
     });

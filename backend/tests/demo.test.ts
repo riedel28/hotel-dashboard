@@ -1,7 +1,10 @@
+import { eq } from 'drizzle-orm';
 import request from 'supertest';
 
 import { DEMO_EMAIL, DEMO_FORBIDDEN } from '../../shared/demo';
 import app from '../src/app';
+import { db } from '../src/db/pool';
+import { emailVerificationTokens } from '../src/db/schema';
 import { createTestUser } from './helpers/db-helpers';
 
 describe('Demo account', () => {
@@ -52,5 +55,19 @@ describe('Demo account', () => {
       .send({ email: otherEmail, first_name: 'Renamed' })
       .expect(200);
     await as(request(app).delete(`/api/users/${otherId}`)).expect(200);
+  });
+
+  test('forgot-password returns generic 200 without issuing a reset token for demo', async () => {
+    await request(app)
+      .post('/api/auth/forgot-password')
+      .send({ email: DEMO_EMAIL })
+      .expect(200);
+
+    const tokens = await db
+      .select({ id: emailVerificationTokens.id })
+      .from(emailVerificationTokens)
+      .where(eq(emailVerificationTokens.user_id, demoId));
+
+    expect(tokens).toHaveLength(0);
   });
 });

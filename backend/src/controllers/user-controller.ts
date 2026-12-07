@@ -563,11 +563,7 @@ async function updateSelectedProperty(req: Request, res: Response) {
     res.status(200).json(updatedUser);
   } catch (error) {
     console.error('Failed to update selected property:', error);
-    const errorMessage =
-      error instanceof Error
-        ? error.message
-        : 'Failed to update selected property';
-    res.status(500).json({ error: errorMessage });
+    res.status(500).json({ error: 'Failed to update selected property' });
   }
 }
 

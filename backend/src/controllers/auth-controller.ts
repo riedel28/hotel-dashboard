@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import type { Response } from 'express';
 
 import env from '../../env';
@@ -19,6 +19,10 @@ import {
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+// Valid 60-char bcrypt hash used to equalize login timing when a user does
+// not exist or has no password set yet.
+const DUMMY_PASSWORD_HASH =
+  '$2b$10$000000000000000000000u0000000000000000000000000000000';
 
 const isProduction = env.NODE_ENV === 'production';
 
@@ -145,16 +149,10 @@ async function login(req: AuthenticatedRequest, res: Response) {
       .from(users)
       .where(eq(users.email, email));
 
-    if (!userRecord) {
-      return res.status(401).json({
-        error: 'Invalid credentials'
-      });
-    }
-
-    // Invited user who hasn't set password yet — still do bcrypt.compare
-    // against a dummy hash to prevent timing-based user enumeration
-    if (!userRecord.password) {
-      await bcrypt.compare(password, '$2b$10$dummyhashfortimingequalityx.');
+    // Run bcrypt.compare against a valid dummy hash when the user doesn't exist
+    // or hasn't set a password yet to prevent timing-based user enumeration.
+    if (!userRecord || !userRecord.password) {
+      await bcrypt.compare(password, DUMMY_PASSWORD_HASH);
       return res.status(401).json({
         error: 'Invalid credentials'
       });
@@ -291,12 +289,18 @@ async function consumeSecondFactor(
 
     if (matchedId === null) return false;
 
-    await db
+    const [burned] = await db
       .update(twoFactorRecoveryCodes)
       .set({ used_at: new Date() })
-      .where(eq(twoFactorRecoveryCodes.id, matchedId));
+      .where(
+        and(
+          eq(twoFactorRecoveryCodes.id, matchedId),
+          isNull(twoFactorRecoveryCodes.used_at)
+        )
+      )
+      .returning({ id: twoFactorRecoveryCodes.id });
 
-    return true;
+    return Boolean(burned);
   }
 
   return verifyTotpCode(encryptedSecret, code);
@@ -371,13 +375,12 @@ async function changePassword(req: AuthenticatedRequest, res: Response) {
     }
 
     const hashedPassword = await bcrypt.hash(new_password, env.BCRYPT_ROUNDS);
-    const nextTokenVersion = record.token_version + 1;
 
     await db
       .update(users)
       .set({
         password: hashedPassword,
-        token_version: nextTokenVersion,
+        token_version: sql`${users.token_version} + 1`,
         updated_at: new Date()
       })
       .where(eq(users.id, userId));
