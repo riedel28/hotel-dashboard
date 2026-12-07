@@ -55,8 +55,8 @@ const envSchema = z.object({
   SMTP_PORT: z.coerce.number().positive().default(587),
   SMTP_SECURE: z
     .string()
-    .transform((val) => val === 'true')
-    .default('false'),
+    .default('false')
+    .transform((val) => val === 'true'),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().optional(),

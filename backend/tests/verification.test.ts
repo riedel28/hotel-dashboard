@@ -43,6 +43,23 @@ describe('Emailed links', () => {
     expect(statuses).toEqual([200, 400]);
   });
 
+  test('resetting a password revokes existing sessions', async () => {
+    const { user, token: sessionToken } = await createTestUser();
+    const resetToken = await insertToken(user.id, 'reset');
+
+    await request(app)
+      .post('/api/auth/reset-password')
+      .send({ token: resetToken, password: NEW_PASSWORD })
+      .expect(200);
+
+    const response = await request(app)
+      .get('/api/users/me')
+      .set('Authorization', `Bearer ${sessionToken}`)
+      .expect(401);
+
+    expect(response.body.code).toBe('SESSION_REVOKED');
+  });
+
   test('an expired reset link is refused', async () => {
     const { user } = await createTestUser();
     const token = await insertToken(user.id, 'reset', -1000);

@@ -72,8 +72,7 @@ app.get('/api/health', (_req, res) => {
 
 // Stricter rate limiter for auth routes (disabled in test environment)
 const authLimiter = createStrictRateLimiter();
-app.use('/api/auth', authLimiter, verificationRouter);
-app.use('/api/auth', authLimiter, authRouter);
+app.use('/api/auth', authLimiter, verificationRouter, authRouter);
 app.use('/api/checkin-settings', checkinRouter);
 app.use('/api/cms', cmsRouter);
 app.use('/api/events', eventsRouter);
@@ -92,7 +91,7 @@ app.use('/api/rooms', roomsRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/two-factor', twoFactorRouter);
 
-if (env.NODE_ENV !== 'production') {
+if (env.NODE_ENV === 'test') {
   app.use('/api/test', testRouter);
 }
 
