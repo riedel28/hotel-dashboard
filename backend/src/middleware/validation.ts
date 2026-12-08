@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import { ZodError, ZodObject, type ZodType } from 'zod';
+import { ZodError, type ZodType } from 'zod';
 
 // Validate request body. Any schema: a body can be a union of objects too.
 function validateBody(schema: ZodType) {
@@ -28,7 +28,7 @@ function validateBody(schema: ZodType) {
 }
 
 // Validate URL parameters
-function validateParams(schema: ZodObject<any>) {
+function validateParams(schema: ZodType) {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
       schema.parse(req.params);
@@ -49,7 +49,7 @@ function validateParams(schema: ZodObject<any>) {
 }
 
 // Validate query parameters
-function validateQuery(schema: ZodObject<any>) {
+function validateQuery(schema: ZodType) {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
       const validatedData = schema.parse(req.query);

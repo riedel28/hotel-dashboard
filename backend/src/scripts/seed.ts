@@ -249,7 +249,7 @@ type WorklogMoment = { days_ago: number; hour: number };
  * edited by the author, edited by someone else, and an entry whose author is
  * gone.
  */
-async function seedWorklogs(demoUsers: { id: string; email: string }[]) {
+async function seedWorklogs(demoUsers: { id: number; email: string }[]) {
   const userId = (email: string | null | undefined) =>
     demoUsers.find((user) => user.email === email)?.id ?? null;
   const moment = ({ days_ago, hour }: WorklogMoment) => {
@@ -544,7 +544,13 @@ async function seedRoomsAndDevices() {
  */
 async function seedMonitoringLogs() {
   const templates = loadData<
-    { type: string; event: string; sub: string; ok: string; fail: string }[]
+    {
+      type: 'door lock' | 'payment' | 'pms';
+      event: string;
+      sub: string;
+      ok: string;
+      fail: string;
+    }[]
   >('monitoring-log-templates');
   const bookingNrs = ['RES-001', 'RES-002', 'RES-003', null];
   const count = 200;

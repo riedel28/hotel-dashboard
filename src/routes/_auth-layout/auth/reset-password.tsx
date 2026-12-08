@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { CheckIcon, Loader2Icon, XCircleIcon } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
+import { strongPasswordSchema } from 'shared/types/users';
 import { toast } from 'sonner';
 import { z } from 'zod';
 
@@ -19,7 +20,6 @@ import {
 } from '@/components/ui/field';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useDocumentTitle } from '@/hooks/use-document-title';
-import { strongPasswordSchema } from '@/lib/schemas';
 
 const resetPasswordSchema = z
   .object({

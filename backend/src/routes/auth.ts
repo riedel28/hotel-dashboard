@@ -1,11 +1,11 @@
 import { Router } from 'express';
-import { z } from 'zod';
 
 import {
-  changePasswordSchema,
-  loginTwoFactorSchema
-} from '../../../shared/types/profile';
-import { strongPasswordSchema } from '../../../shared/types/users';
+  loginSchema,
+  loginTwoFactorSchema,
+  registerSchema
+} from '../../../shared/types/auth';
+import { changePasswordSchema } from '../../../shared/types/profile';
 import {
   changePassword,
   login,
@@ -20,25 +20,6 @@ import { validateBody } from '../middleware/validation';
 
 const router = Router();
 
-const registerSchema = z.object({
-  email: z.email('Invalid email format'),
-  first_name: z
-    .string()
-    .min(1, 'First name is required')
-    .max(50, 'First name is too long'),
-  last_name: z
-    .string()
-    .min(1, 'Last name is required')
-    .max(50, 'Last name is too long'),
-  password: strongPasswordSchema
-});
-
-const loginSchema = z.object({
-  email: z.email('Invalid email format'),
-  password: z.string().min(1, 'Passwords is required'),
-  rememberMe: z.boolean().optional()
-});
-
 router.post(
   '/register',
   authenticateToken,
@@ -50,13 +31,7 @@ router.post('/login', validateBody(loginSchema), login);
 
 // Second step of a 2FA sign-in. Unauthenticated by design — the caller holds a
 // challenge token, not a session.
-router.post(
-  '/login/2fa',
-  validateBody(
-    loginTwoFactorSchema.extend({ rememberMe: z.boolean().optional() })
-  ),
-  loginTwoFactor
-);
+router.post('/login/2fa', validateBody(loginTwoFactorSchema), loginTwoFactor);
 
 router.post('/logout', logout);
 

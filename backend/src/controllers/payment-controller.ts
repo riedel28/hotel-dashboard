@@ -13,7 +13,7 @@ import {
 import type { SelectedFields } from 'drizzle-orm/pg-core';
 import type { Request, Response } from 'express';
 
-import type { FetchPaymentsParams } from '../../../shared/types/payments';
+import type { ParsedPaymentsParams } from '../../../shared/types/payments';
 import { payments as paymentsTable } from '../db/payments-schema';
 import { db } from '../db/pool';
 import { reservations as reservationsTable } from '../db/schema';
@@ -23,7 +23,7 @@ import { escapeLikePattern } from '../utils/sql';
 const sortColumns = {
   updated_at: paymentsTable.last_stage_at,
   amount: paymentsTable.last_stage_amount
-} satisfies Record<FetchPaymentsParams['sort_by'], unknown>;
+} satisfies Record<ParsedPaymentsParams['sort_by'], unknown>;
 
 // Payments joined to their reservation: the list, its count and a single
 // payment all read from here
@@ -46,7 +46,7 @@ const paymentFields = {
   room_name: reservationsTable.room_name
 };
 
-function buildConditions({ q, status, from, to }: FetchPaymentsParams) {
+function buildConditions({ q, status, from, to }: ParsedPaymentsParams) {
   const conditions = [];
 
   if (q) {
@@ -77,8 +77,8 @@ function buildConditions({ q, status, from, to }: FetchPaymentsParams) {
 
 async function getPayments(req: Request, res: Response) {
   try {
-    // validateQuery has already replaced req.query with the parsed schema output
-    const params = req.query as FetchPaymentsParams;
+    // validateQuery has parsed the query into res.locals.query
+    const params = res.locals.query as ParsedPaymentsParams;
     const { page, per_page, sort_by, sort_order } = params;
 
     const where = and(...buildConditions(params));

@@ -14,8 +14,8 @@ import {
 import type { Request, Response } from 'express';
 
 import type {
-  FetchMonitoringLogsParams,
-  MonitoringPeriod
+  MonitoringPeriod,
+  ParsedMonitoringLogsParams
 } from '../../../shared/types/monitoring';
 import { db } from '../db/pool';
 import {
@@ -40,7 +40,7 @@ const sortColumns = {
   type: monitoringTable.type,
   booking_nr: monitoringTable.booking_nr,
   event: monitoringTable.event
-} satisfies Record<FetchMonitoringLogsParams['sort_by'], unknown>;
+} satisfies Record<ParsedMonitoringLogsParams['sort_by'], unknown>;
 
 // Logs with the id of the reservation carrying the same booking number
 function selectLogs() {
@@ -67,7 +67,7 @@ function buildConditions({
   period,
   from,
   to
-}: FetchMonitoringLogsParams) {
+}: ParsedMonitoringLogsParams) {
   const conditions = [];
 
   if (type && type.length > 0) {
@@ -109,8 +109,8 @@ function buildConditions({
 
 async function getMonitoringLogs(req: Request, res: Response) {
   try {
-    // validateQuery has already replaced req.query with the parsed schema output
-    const params = req.query as FetchMonitoringLogsParams;
+    // validateQuery has parsed the query into res.locals.query
+    const params = res.locals.query as ParsedMonitoringLogsParams;
     const { page, per_page, status, sort_by, sort_order } = params;
 
     const conditions = buildConditions(params);

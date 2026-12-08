@@ -10,7 +10,7 @@
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
     "paths": {
-      "@/*": ["../src/*"]
+      "shared/*": ["../shared/*"]
     },
     "types": ["vitest/globals", "node"]
   },

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   isoDateStringSchema,
   pageSchema,
+  paginatedResponseSchema,
   perPageSchema,
   searchQuerySchema,
   sortOrderSchema
@@ -61,25 +62,25 @@ export const monitoringLogIdParamsSchema = z.object({
   id: z.coerce.number().int().positive()
 });
 
-export const fetchMonitoringLogsResponseSchema = z.object({
-  index: z.array(monitoringLogSchema),
-  page: z.number().int().positive(),
-  per_page: z.number().int().positive(),
-  total: z.number().int().nonnegative(),
+export const fetchMonitoringLogsResponseSchema = paginatedResponseSchema(
+  monitoringLogSchema
+).extend({
   // Per-status totals under every active filter except `status` itself
   counts: z.object({
     all: z.number().int().nonnegative(),
     success: z.number().int().nonnegative(),
     error: z.number().int().nonnegative()
-  }),
-  page_count: z.number().int().nonnegative()
+  })
 });
 
 export type MonitoringStatus = z.infer<typeof monitoringStatusSchema>;
 export type MonitoringType = z.infer<typeof monitoringTypeSchema>;
 export type MonitoringPeriod = z.infer<typeof monitoringPeriodSchema>;
 export type MonitoringLog = z.infer<typeof monitoringLogSchema>;
-export type FetchMonitoringLogsParams = z.infer<
+export type FetchMonitoringLogsParams = z.input<
+  typeof fetchMonitoringLogsParamsSchema
+>;
+export type ParsedMonitoringLogsParams = z.output<
   typeof fetchMonitoringLogsParamsSchema
 >;
 export type FetchMonitoringLogsResponse = z.infer<

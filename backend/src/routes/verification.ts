@@ -1,7 +1,13 @@
 import { Router } from 'express';
-import { z } from 'zod';
 
-import { strongPasswordSchema } from '../../../shared/types/users';
+import {
+  acceptInvitationSchema,
+  forgotPasswordSchema,
+  resendVerificationSchema,
+  resetPasswordSchema,
+  signUpSchema,
+  verifyEmailSchema
+} from '../../../shared/types/auth';
 import {
   acceptInvitation,
   forgotPassword,
@@ -14,46 +20,18 @@ import { validateBody } from '../middleware/validation';
 
 const router = Router();
 
-const signUpSchema = z.object({
-  email: z.email('Invalid email format'),
-  password: strongPasswordSchema,
-  first_name: z.string().min(1, 'First name is required').max(50),
-  last_name: z.string().min(1, 'Last name is required').max(50)
-});
-
-const verifyEmailSchema = z.object({
-  token: z.string().min(1, 'Token is required')
-});
-
-const resendSchema = z.object({
-  email: z.email('Invalid email format')
-});
-
-const acceptSchema = z.object({
-  token: z.string().min(1, 'Token is required'),
-  password: strongPasswordSchema,
-  first_name: z.string().min(1).max(50).optional(),
-  last_name: z.string().min(1).max(50).optional()
-});
-
 router.post('/sign-up', validateBody(signUpSchema), signUp);
 router.post('/verify-email', validateBody(verifyEmailSchema), verifyEmail);
 router.post(
   '/resend-verification',
-  validateBody(resendSchema),
+  validateBody(resendVerificationSchema),
   resendVerification
 );
-router.post('/accept-invitation', validateBody(acceptSchema), acceptInvitation);
-
-const forgotPasswordSchema = z.object({
-  email: z.email('Invalid email format')
-});
-
-const resetPasswordSchema = z.object({
-  token: z.string().min(1, 'Token is required'),
-  password: strongPasswordSchema
-});
-
+router.post(
+  '/accept-invitation',
+  validateBody(acceptInvitationSchema),
+  acceptInvitation
+);
 router.post(
   '/forgot-password',
   validateBody(forgotPasswordSchema),

@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
   pageSchema,
+  paginatedResponseSchema,
   perPageSchema,
   queryListSchema,
   searchQuerySchema,
@@ -50,13 +51,7 @@ export const fetchRoomsParamsSchema = z.object({
   sort_order: sortOrderSchema.optional()
 });
 
-export const fetchRoomsResponseSchema = z.object({
-  index: z.array(roomSchema),
-  page: z.number().int().positive(),
-  per_page: z.number().int().positive(),
-  total: z.number().int().nonnegative(),
-  page_count: z.number().int().nonnegative()
-});
+export const fetchRoomsResponseSchema = paginatedResponseSchema(roomSchema);
 
 // The types and floors the property's rooms use, for the filters and the form
 export const roomFilterOptionsSchema = z.object({

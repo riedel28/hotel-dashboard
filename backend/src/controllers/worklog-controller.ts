@@ -15,13 +15,26 @@ const editor = alias(users, 'editor');
 
 // As much of a user as a card shows. Null when the join finds nobody: the
 // user was deleted, or (for the editor) the entry was never edited.
-const person = (user: typeof author) => ({
+const person = <T extends typeof author | typeof editor>(user: T) => ({
   id: user.id,
   first_name: user.first_name,
   last_name: user.last_name,
   email: user.email,
   avatar_url: user.avatar_url
 });
+
+const toPerson = (
+  row: {
+    id: number | null;
+    first_name: string | null;
+    last_name: string | null;
+    email: string | null;
+    avatar_url: string | null;
+  } | null
+) =>
+  row && row.id !== null && row.email !== null
+    ? { ...row, id: row.id, email: row.email }
+    : null;
 
 // Entries in the API's shape, newest first.
 async function findWorklogs(where: SQL | undefined): Promise<Worklog[]> {
@@ -42,9 +55,9 @@ async function findWorklogs(where: SQL | undefined): Promise<Worklog[]> {
     property_id: worklog.property_id,
     message: worklog.message,
     created_at: worklog.created_at.toISOString(),
-    created_by,
+    created_by: toPerson(created_by),
     updated_at: worklog.updated_at?.toISOString() ?? null,
-    updated_by
+    updated_by: toPerson(updated_by)
   }));
 }
 

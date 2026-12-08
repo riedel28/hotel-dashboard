@@ -86,14 +86,15 @@ async function getCustomers(req: Request, res: Response) {
       country_code
         ? eq(customersTable.country_code, country_code as string)
         : undefined,
-      pattern &&
-        or(
-          ilike(customersTable.first_name, pattern),
-          ilike(customersTable.last_name, pattern),
-          ilike(customersTable.company_name, pattern),
-          ilike(customersTable.email, pattern),
-          ilike(customersTable.city, pattern)
-        )
+      pattern
+        ? or(
+            ilike(customersTable.first_name, pattern),
+            ilike(customersTable.last_name, pattern),
+            ilike(customersTable.company_name, pattern),
+            ilike(customersTable.email, pattern),
+            ilike(customersTable.city, pattern)
+          )
+        : undefined
     );
 
     const pageNum = Number(page) || 1;
@@ -136,7 +137,7 @@ async function getCustomerById(req: Request, res: Response) {
     const customers = await db
       .select()
       .from(customersTable)
-      .where(eq(customersTable.id, req.params.id));
+      .where(eq(customersTable.id, String(req.params.id)));
 
     const [customer] = await toCustomerResponses(customers);
 
@@ -179,7 +180,7 @@ async function updateCustomer(req: Request, res: Response) {
     const updated = await db
       .update(customersTable)
       .set({ ...req.body, updated_at: new Date() })
-      .where(eq(customersTable.id, req.params.id))
+      .where(eq(customersTable.id, String(req.params.id)))
       .returning();
 
     const [customer] = await toCustomerResponses(updated);

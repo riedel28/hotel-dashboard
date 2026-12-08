@@ -16,8 +16,6 @@ import {
   uniqueIndex,
   uuid
 } from 'drizzle-orm/pg-core';
-import { createInsertSchema, createSelectSchema } from 'drizzle-zod';
-import { z } from 'zod';
 
 import type {
   CheckinBackground,
@@ -759,48 +757,11 @@ export const guestsRelations = relations(guests, ({ one }) => ({
   })
 }));
 
-// Zod schemas for validation (optional but recommended)
-export const insertReservationSchema = createInsertSchema(reservations);
-export const selectReservationSchema = createSelectSchema(reservations);
-
-export const insertGuestSchema = createInsertSchema(guests);
-export const selectGuestSchema = createSelectSchema(guests);
-
-export const insertUserSchema = createInsertSchema(users);
-export const selectUserSchema = createSelectSchema(users);
-
-export const insertPropertySchema = createInsertSchema(properties);
-export const selectPropertySchema = createSelectSchema(properties);
-
-export const insertRoomSchema = createInsertSchema(rooms);
-export const selectRoomSchema = createSelectSchema(rooms);
-
 // Type exports
-export type Reservation = typeof reservations.$inferSelect;
-export type NewReservation = typeof reservations.$inferInsert;
-
-export type Guest = typeof guests.$inferSelect;
-export type NewGuest = typeof guests.$inferInsert;
-
-export type User = typeof users.$inferSelect;
-export type NewUser = typeof users.$inferInsert;
-
-export type Property = typeof properties.$inferSelect;
-export type NewProperty = typeof properties.$inferInsert;
-
-export type Room = typeof rooms.$inferSelect;
-export type NewRoom = typeof rooms.$inferInsert;
-
 export type GuestAbcEntry = typeof guestAbcEntries.$inferSelect;
 export type NewGuestAbcEntry = typeof guestAbcEntries.$inferInsert;
-
-export type PropertyWorklog = typeof propertyWorklogs.$inferSelect;
-
 export type ProductCategory = typeof productCategories.$inferSelect;
-export type NewProductCategory = typeof productCategories.$inferInsert;
-
 export type Product = typeof products.$inferSelect;
-export type NewProduct = typeof products.$inferInsert;
 
 export const roles = pgTable('roles', {
   id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
@@ -958,33 +919,3 @@ export const userRolesRelations = relations(userRoles, ({ one }) => ({
     references: [roles.id]
   })
 }));
-
-export const insertRoleSchema = createInsertSchema(roles);
-export const selectRoleSchema = createSelectSchema(roles);
-
-export const insertUserRoleSchema = createInsertSchema(userRoles);
-export const selectUserRoleSchema = createSelectSchema(userRoles);
-
-export type Role = typeof roles.$inferSelect;
-export type NewRole = typeof roles.$inferInsert;
-
-export type UserRole = typeof userRoles.$inferSelect;
-export type NewUserRole = typeof userRoles.$inferInsert;
-
-export const insertEmailVerificationTokenSchema = createInsertSchema(
-  emailVerificationTokens
-);
-export const selectEmailVerificationTokenSchema = createSelectSchema(
-  emailVerificationTokens
-);
-
-export const emailVerificationTokenTypeSchema = z.enum([
-  'verification',
-  'invitation',
-  'reset'
-]);
-
-export type EmailVerificationToken =
-  typeof emailVerificationTokens.$inferSelect;
-export type NewEmailVerificationToken =
-  typeof emailVerificationTokens.$inferInsert;

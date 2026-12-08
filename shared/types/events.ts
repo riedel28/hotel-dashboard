@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   isoDateStringSchema,
   pageSchema,
+  paginatedResponseSchema,
   perPageSchema,
   queryListSchema,
   searchQuerySchema,
@@ -134,13 +135,7 @@ export const fetchEventsParamsSchema = z.object({
   sort_order: sortOrderSchema.optional()
 });
 
-export const fetchEventsResponseSchema = z.object({
-  index: z.array(eventSchema),
-  page: z.number().int().positive(),
-  per_page: z.number().int().positive(),
-  total: z.number().int().nonnegative(),
-  page_count: z.number().int().nonnegative()
-});
+export const fetchEventsResponseSchema = paginatedResponseSchema(eventSchema);
 
 export const eventIdParamsSchema = z.object({
   id: z.coerce.number().int().positive()

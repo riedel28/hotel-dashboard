@@ -2,11 +2,15 @@ import { z } from 'zod';
 
 import {
   pageSchema,
+  paginatedResponseSchema,
   perPageSchema,
   searchQuerySchema,
   sortOrderSchema
 } from './list-params';
 import { countryCodeSchema } from './properties';
+import { type Role, roleSchema } from './roles';
+
+export { type Role, roleSchema };
 
 export const MIN_PASSWORD_LENGTH = 12;
 export const MAX_PASSWORD_LENGTH = 128;
@@ -28,11 +32,6 @@ export const strongPasswordSchema = z
     /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/,
     'Password must contain at least one special character'
   );
-
-export const roleSchema = z.object({
-  id: z.number(),
-  name: z.string()
-});
 
 export const userSchema = z.object({
   id: z.number(),
@@ -77,13 +76,7 @@ export const fetchUsersParamsSchema = z.object({
   sort_order: sortOrderSchema.default('desc').optional()
 });
 
-export const fetchUsersResponseSchema = z.object({
-  index: z.array(userSchema),
-  page: z.number().int().positive(),
-  per_page: z.number().int().positive(),
-  total: z.number().int().nonnegative(),
-  page_count: z.number().int().nonnegative()
-});
+export const fetchUsersResponseSchema = paginatedResponseSchema(userSchema);
 
 export const userIdParamsSchema = z.object({
   id: z.coerce.number().int().positive()
@@ -125,7 +118,6 @@ export const updateSelectedPropertySchema = z.object({
 });
 
 // Type exports
-export type Role = z.infer<typeof roleSchema>;
 export type User = z.infer<typeof userSchema>;
 export type FetchUsersParams = z.infer<typeof fetchUsersParamsSchema>;
 export type FetchUsersResponse = z.infer<typeof fetchUsersResponseSchema>;

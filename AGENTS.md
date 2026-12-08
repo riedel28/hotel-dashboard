@@ -196,10 +196,8 @@ Use conventional commit format: `type(scope): description`
 
 Always run before committing:
 
-- `bun run typecheck:all` - Verify TypeScript compilation
+- `bun run typecheck:all` - Verify TypeScript compilation (frontend, node config, and backend)
 - `bun run check` - Ensure code quality and formatting
-
-> **Backend `tsc` OOMs.** Running a full backend type-check (`cd backend && tsc --noEmit`) exhausts the Node heap (>8 GB) because of Drizzle ORM's + `drizzle-zod`'s inferred type graph — it is effectively unrunnable and is **not** part of the gate. Bun runs the backend by transpiling (no type-check), so this doesn't affect runtime. To sanity-check backend files, transpile them instead: `bun build <file> --target=node`. The `typecheck:all` gate above covers the frontend + node configs only.
 
 ### Local Dev Server
 

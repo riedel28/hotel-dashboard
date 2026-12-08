@@ -1,4 +1,5 @@
 import * as React from 'react';
+import type { LoginData, AuthUser as User } from 'shared/types/auth';
 
 import {
   login as apiLogin,
@@ -6,7 +7,6 @@ import {
   logout as apiLogout,
   updateSelectedProperty as apiUpdateSelectedProperty
 } from './api/auth';
-import type { LoginData, User } from './lib/schemas';
 
 /**
  * Signing in is one step or two depending on whether the account has

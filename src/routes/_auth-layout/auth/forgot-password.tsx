@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { createFileRoute } from '@tanstack/react-router';
 import { CheckIcon, Loader2Icon } from 'lucide-react';
 import { Controller, useForm } from 'react-hook-form';
+import { loginSchema } from 'shared/types/auth';
 import { toast } from 'sonner';
 import type z from 'zod';
 
@@ -14,7 +15,6 @@ import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Link } from '@/components/ui/link';
 import { useDocumentTitle } from '@/hooks/use-document-title';
-import { loginSchema } from '@/lib/schemas';
 
 const forgotPasswordSchema = loginSchema.pick({ email: true });
 type ForgotPasswordData = z.infer<typeof forgotPasswordSchema>;

@@ -5,6 +5,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 import { CheckIcon, Loader2Icon, RefreshCwIcon } from 'lucide-react';
 import * as React from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { registerSchema } from 'shared/types/auth';
 import { toast } from 'sonner';
 import { z } from 'zod';
 
@@ -16,7 +17,6 @@ import { Input } from '@/components/ui/input';
 import { Link } from '@/components/ui/link';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useDocumentTitle } from '@/hooks/use-document-title';
-import { registerSchema } from '@/lib/schemas';
 
 const fallback = '/' as const;
 

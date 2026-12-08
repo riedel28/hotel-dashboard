@@ -38,3 +38,13 @@ export const isoDateStringSchema = z
   .refine((value) => !Number.isNaN(Date.parse(value)), {
     message: 'must be an ISO date'
   });
+
+/** Envelope every paginated list endpoint returns. */
+export const paginatedResponseSchema = <T extends z.ZodType>(item: T) =>
+  z.object({
+    index: z.array(item),
+    page: z.number().int().positive(),
+    per_page: z.number().int().positive(),
+    total: z.number().int().nonnegative(),
+    page_count: z.number().int().nonnegative()
+  });
