@@ -50,9 +50,4 @@ async function fetchPayment(id: number): Promise<Payment> {
   }
 }
 
-export {
-  fetchPaymentsParamsSchema,
-  type FetchPaymentsParams as PaymentsQuery,
-  paymentQueryOptions,
-  paymentsQueryOptions
-};
+export { fetchPaymentsParamsSchema, paymentQueryOptions, paymentsQueryOptions };

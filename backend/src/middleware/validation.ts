@@ -31,7 +31,8 @@ function validateBody(schema: ZodType) {
 function validateParams(schema: ZodType) {
   return (req: Request, res: Response, next: NextFunction) => {
     try {
-      schema.parse(req.params);
+      // Typed handlers read parsed/coerced params from res.locals.params
+      res.locals.params = schema.parse(req.params);
       next();
     } catch (error) {
       if (error instanceof ZodError) {

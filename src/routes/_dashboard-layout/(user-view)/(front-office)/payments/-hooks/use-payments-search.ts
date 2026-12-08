@@ -7,11 +7,12 @@ import type {
 } from '@tanstack/react-table';
 import dayjs from 'dayjs';
 import {
+  type FetchPaymentsParams,
   type PaymentStage,
   sortablePaymentColumnsSchema
 } from 'shared/types/payments';
 
-import { type PaymentsQuery, paymentsQueryOptions } from '@/api/payments';
+import { paymentsQueryOptions } from '@/api/payments';
 import {
   clearedParams,
   fromPagination,
@@ -30,7 +31,7 @@ const filterKeys = [
   'status',
   'from',
   'to'
-] as const satisfies ReadonlyArray<keyof PaymentsQuery>;
+] as const satisfies ReadonlyArray<keyof FetchPaymentsParams>;
 
 /**
  * Owns everything derived from the payments search params: the query they
@@ -42,7 +43,7 @@ function usePaymentsSearch() {
   const navigate = routeApi.useNavigate();
 
   // Filters replace the history entry and return to the first page
-  const setFilters = (filters: PaymentsQuery) =>
+  const setFilters = (filters: FetchPaymentsParams) =>
     navigate({
       search: (prev) => ({ ...prev, ...filters, page: undefined }),
       replace: true

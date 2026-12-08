@@ -58,7 +58,6 @@ export {
   fetchMonitoringLog,
   fetchMonitoringLogs,
   fetchMonitoringLogsParamsSchema,
-  type FetchMonitoringLogsParams as MonitoringLogsQuery,
   monitoringLogQueryOptions,
   monitoringQueryOptions
 };

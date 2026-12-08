@@ -43,6 +43,4 @@ router.post(
   changePassword
 );
 
-export { loginSchema, registerSchema };
-
 export default router;

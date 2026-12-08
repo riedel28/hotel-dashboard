@@ -30,13 +30,15 @@ export const loginTwoFactorSchema = z.object({
   rememberMe: z.boolean().optional()
 });
 
+const emailOnlySchema = z.object({
+  email: z.email('Invalid email format')
+});
+
 export const verifyEmailSchema = z.object({
   token: z.string().min(1, 'Token is required')
 });
 
-export const resendVerificationSchema = z.object({
-  email: z.email('Invalid email format')
-});
+export const resendVerificationSchema = emailOnlySchema;
 
 export const acceptInvitationSchema = z.object({
   token: z.string().min(1, 'Token is required'),
@@ -45,16 +47,18 @@ export const acceptInvitationSchema = z.object({
   last_name: z.string().min(1).max(50).optional()
 });
 
-export const forgotPasswordSchema = z.object({
-  email: z.email('Invalid email format')
-});
+export const forgotPasswordSchema = emailOnlySchema;
 
 export const resetPasswordSchema = z.object({
   token: z.string().min(1, 'Token is required'),
   password: strongPasswordSchema
 });
 
-/** Public user shape returned by auth endpoints and persisted in session state. */
+/**
+ * Minimal session snapshot returned by auth endpoints and persisted in
+ * localStorage (ISO date strings, no roles/avatar). Full user records use
+ * `userSchema` from `shared/types/users.ts`.
+ */
 export const authUserSchema = z.object({
   id: z.number(),
   email: z.email(),

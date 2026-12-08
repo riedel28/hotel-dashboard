@@ -16,6 +16,7 @@ import {
 } from '../../../shared/types/cms';
 import type { EventCategory } from '../../../shared/types/events';
 import { deriveLetter } from '../../../shared/types/guest-abc';
+import type { MonitoringType } from '../../../shared/types/monitoring';
 import { propertyOptionSchema } from '../../../shared/types/properties';
 import { payments as paymentsTable } from '../db/payments-schema';
 import { db } from '../db/pool';
@@ -545,7 +546,7 @@ async function seedRoomsAndDevices() {
 async function seedMonitoringLogs() {
   const templates = loadData<
     {
-      type: 'door lock' | 'payment' | 'pms';
+      type: MonitoringType;
       event: string;
       sub: string;
       ok: string;
