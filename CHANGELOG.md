@@ -1,3 +1,10 @@
+# [1.42.0](https://github.com/riedel28/hotel-dashboard/compare/v1.41.1...v1.42.0) (2026-12-12)
+
+
+### Features
+
+* **analytics:** track page views with Vercel Web Analytics ([6c81e59](https://github.com/riedel28/hotel-dashboard/commit/6c81e5908e7659b954f984dc512c2cfc95367a1d))
+
 ## [1.41.1](https://github.com/riedel28/hotel-dashboard/compare/v1.41.0...v1.41.1) (2026-12-07)
 
 
