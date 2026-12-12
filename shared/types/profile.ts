@@ -86,6 +86,9 @@ const reauthFields = {
   current_password: z.string().min(1).optional()
 };
 
+export const reauthSchema = z.object(reauthFields);
+export type ReauthData = z.infer<typeof reauthSchema>;
+
 export const twoFactorSetupSchema = z.object({ ...reauthFields });
 
 export const twoFactorEnableSchema = z.object({
@@ -127,18 +130,3 @@ export type TwoFactorSetupResponse = z.infer<
 >;
 export type RecoveryCodesResponse = z.infer<typeof recoveryCodesResponseSchema>;
 export type TwoFactorStatus = z.infer<typeof twoFactorStatusSchema>;
-
-// ------------------------------------------------------------- 2FA login
-
-export const loginTwoFactorSchema = z.object({
-  challenge_token: z.string().min(1),
-  code: z.union([totpCodeSchema, recoveryCodeSchema])
-});
-
-export type LoginTwoFactorData = z.infer<typeof loginTwoFactorSchema>;
-
-/** Returned by POST /auth/login when the password is right but 2FA is on. */
-export const loginChallengeResponseSchema = z.object({
-  requires_2fa: z.literal(true),
-  challenge_token: z.string()
-});

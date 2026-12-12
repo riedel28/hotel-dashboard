@@ -13,23 +13,27 @@ import type { AuthenticatedRequest } from '../middleware/auth';
 const author = alias(users, 'author');
 const editor = alias(users, 'editor');
 
-// As much of a user as a card shows. Null when the join finds nobody: the
-// user was deleted, or (for the editor) the entry was never edited.
-const person = (user: typeof author) => ({
-  id: user.id,
-  first_name: user.first_name,
-  last_name: user.last_name,
-  email: user.email,
-  avatar_url: user.avatar_url
-});
-
 // Entries in the API's shape, newest first.
+// Selecting directly on each alias (rather than through a union helper) lets
+// Drizzle collapse an unmatched leftJoin to `null` at the type level.
 async function findWorklogs(where: SQL | undefined): Promise<Worklog[]> {
   const rows = await db
     .select({
       worklog: propertyWorklogs,
-      created_by: person(author),
-      updated_by: person(editor)
+      created_by: {
+        id: author.id,
+        first_name: author.first_name,
+        last_name: author.last_name,
+        email: author.email,
+        avatar_url: author.avatar_url
+      },
+      updated_by: {
+        id: editor.id,
+        first_name: editor.first_name,
+        last_name: editor.last_name,
+        email: editor.email,
+        avatar_url: editor.avatar_url
+      }
     })
     .from(propertyWorklogs)
     .leftJoin(author, eq(author.id, propertyWorklogs.created_by))

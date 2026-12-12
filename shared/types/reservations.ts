@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 import {
   pageSchema,
+  paginatedResponseSchema,
   perPageSchema,
   searchQuerySchema,
   sortOrderSchema
@@ -158,13 +159,8 @@ export const fetchReservationsParamsSchema = z.object({
   sort_order: sortOrderSchema.default('desc').optional()
 });
 
-export const fetchReservationsResponseSchema = z.object({
-  index: z.array(reservationSchema),
-  page: z.number().int().positive(),
-  per_page: z.number().int().positive(),
-  total: z.number().int().nonnegative(),
-  page_count: z.number().int().nonnegative()
-});
+export const fetchReservationsResponseSchema =
+  paginatedResponseSchema(reservationSchema);
 
 export const reservationIdParamsSchema = z.object({
   id: z.coerce.number().int().positive()

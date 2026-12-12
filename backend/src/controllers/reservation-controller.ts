@@ -94,7 +94,7 @@ async function getReservations(req: Request, res: Response) {
 
     // Every sortable column is named after its table column; the room sorts
     // by what the list shows for it: its number, failing that its name.
-    const orderBy = (reservation: typeof reservationsTable) => {
+    const orderBy = (reservation: ReservationColumns) => {
       const column =
         sort_by === 'room_name'
           ? sql`coalesce(${roomNumberOf(reservation)}, ${reservation.room_name})`
@@ -227,11 +227,11 @@ async function createReservation(req: Request, res: Response) {
  * The primary guest first, then the order guests were added in: the list and
  * the details drawer read the first guest as the primary one.
  */
+type ReservationColumns = (typeof reservationsTable)['_']['columns'];
+type GuestColumns = (typeof guestsTable)['_']['columns'];
+
 const guestsInOrder = {
-  orderBy: (guest: typeof guestsTable) => [
-    desc(guest.is_primary),
-    asc(guest.id)
-  ]
+  orderBy: (guest: GuestColumns) => [desc(guest.is_primary), asc(guest.id)]
 };
 
 /**
@@ -239,7 +239,7 @@ const guestsInOrder = {
  * name only, so this is a lookup rather than a join: a name shared by two
  * rooms must not double the reservation.
  */
-const roomNumberOf = (reservation: typeof reservationsTable) =>
+const roomNumberOf = (reservation: ReservationColumns) =>
   // The rooms table is spelled out: inside a relational query drizzle
   // qualifies every interpolated column with the outer table's alias.
   sql<string | null>`(
@@ -251,7 +251,7 @@ const roomNumberOf = (reservation: typeof reservationsTable) =>
 /** How every endpoint reads a reservation: with its guests and room number. */
 const reservationDetails = {
   with: { guests: guestsInOrder },
-  extras: (reservation: typeof reservationsTable) => ({
+  extras: (reservation: ReservationColumns) => ({
     room_number: roomNumberOf(reservation).as('room_number')
   })
 };

@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import {
   pageSchema,
+  paginatedResponseSchema,
   perPageSchema,
   searchQuerySchema,
   sortOrderSchema
@@ -152,13 +153,8 @@ export const fetchPropertiesParamsSchema = z.object({
   sort_order: sortOrderSchema.optional()
 });
 
-export const fetchPropertiesResponseSchema = z.object({
-  index: z.array(propertySchema),
-  page: z.number().int().positive(),
-  per_page: z.number().int().positive(),
-  total: z.number().int().nonnegative(),
-  page_count: z.number().int().nonnegative()
-});
+export const fetchPropertiesResponseSchema =
+  paginatedResponseSchema(propertySchema);
 
 export const createPropertySchema = z.object({
   name: z.string().min(1),

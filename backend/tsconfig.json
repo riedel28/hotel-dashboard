@@ -9,9 +9,6 @@
     "erasableSyntaxOnly": true,
     "verbatimModuleSyntax": true,
     "allowImportingTsExtensions": true,
-    "paths": {
-      "@/*": ["../src/*"]
-    },
     "types": ["vitest/globals", "node"]
   },
   "include": ["src", "types", "tests"]

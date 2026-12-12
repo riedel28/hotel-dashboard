@@ -7,16 +7,14 @@ import type {
 } from '@tanstack/react-table';
 import dayjs from 'dayjs';
 import {
+  type FetchMonitoringLogsParams,
   type MonitoringPeriod,
   type MonitoringStatus,
   type MonitoringType,
   sortableMonitoringColumnsSchema
 } from 'shared/types/monitoring';
 
-import {
-  type MonitoringLogsQuery,
-  monitoringQueryOptions
-} from '@/api/monitoring';
+import { monitoringQueryOptions } from '@/api/monitoring';
 import {
   clearedParams,
   fromPagination,
@@ -40,13 +38,13 @@ const filterKeys = [
   'period',
   'from',
   'to'
-] as const satisfies ReadonlyArray<keyof MonitoringLogsQuery>;
+] as const satisfies ReadonlyArray<keyof FetchMonitoringLogsParams>;
 
 /** Writes filters: replaces the history entry and returns to the first page. */
 function useSetFilters() {
   const navigate = routeApi.useNavigate();
 
-  return (filters: MonitoringLogsQuery) => {
+  return (filters: FetchMonitoringLogsParams) => {
     navigate({
       search: (prev) => ({ ...prev, ...filters, page: undefined }),
       replace: true

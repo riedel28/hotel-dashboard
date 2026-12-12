@@ -56,7 +56,8 @@ describe('paymentStages', () => {
 });
 
 describe('partial capture', () => {
-  const capturedStep = (payment: typeof captured) => paymentStages(payment)[1];
+  const capturedStep = (payment: Parameters<typeof paymentStages>[0]) =>
+    paymentStages(payment)[1];
 
   it('flags a capture below the authorized amount, also once paid', () => {
     const partial = { flag: { kind: 'partial', of: 480 } };

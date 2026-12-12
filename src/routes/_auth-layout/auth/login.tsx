@@ -12,6 +12,7 @@ import {
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { DEMO_EMAIL, DEMO_PASSWORD } from 'shared/demo';
+import { loginSchema } from 'shared/types/auth';
 import { toast } from 'sonner';
 import { z } from 'zod';
 
@@ -33,7 +34,6 @@ import { Input } from '@/components/ui/input';
 import { Link } from '@/components/ui/link';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useDocumentTitle } from '@/hooks/use-document-title';
-import { loginSchema } from '@/lib/schemas';
 
 const fallback = '/' as const;
 

@@ -17,8 +17,11 @@ export interface RoomFileRow {
 }
 
 export class RoomImportFileProblem extends Error {
-  constructor(public code: RoomImportFileError) {
+  readonly code: RoomImportFileError;
+
+  constructor(code: RoomImportFileError) {
     super(code);
+    this.code = code;
   }
 }
 

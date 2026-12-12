@@ -196,7 +196,7 @@ async function getProperties(req: Request, res: Response) {
 
 async function getPropertyById(req: Request, res: Response) {
   try {
-    const { id } = req.params;
+    const { id } = res.locals.params as { id: string };
 
     const property = await findProperty(id);
 
@@ -213,7 +213,7 @@ async function getPropertyById(req: Request, res: Response) {
 
 async function updateProperty(req: Request, res: Response) {
   try {
-    const { id } = req.params;
+    const { id } = res.locals.params as { id: string };
     // validateBody has parsed it: only the keys sent, each one valid.
     // customer_id: null unassigns the Customer.
     const body: UpdatePropertyData = req.body;
@@ -246,9 +246,9 @@ async function updateProperty(req: Request, res: Response) {
   }
 }
 
-async function deleteProperty(req: Request, res: Response) {
+async function deleteProperty(_req: Request, res: Response) {
   try {
-    const { id } = req.params;
+    const { id } = res.locals.params as { id: string };
 
     const property = await db.query.properties.findFirst({
       where: eq(propertiesTable.id, id)

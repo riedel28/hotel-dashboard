@@ -1,7 +1,4 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-
-import { ApiError, client, handleApiError } from '@/api/client';
-
 import {
   type FetchMonitoringLogsParams,
   fetchMonitoringLogsParamsSchema,
@@ -9,13 +6,11 @@ import {
   fetchMonitoringLogsResponseSchema,
   type MonitoringLog,
   monitoringLogSchema
-} from '../../shared/types/monitoring';
+} from 'shared/types/monitoring';
 
-// Callers name only the filters they care about; the schema fills in paging
-// and sorting defaults.
-type MonitoringLogsQuery = Partial<FetchMonitoringLogsParams>;
+import { ApiError, client, handleApiError } from '@/api/client';
 
-function monitoringQueryOptions(params: MonitoringLogsQuery) {
+function monitoringQueryOptions(params: FetchMonitoringLogsParams) {
   return queryOptions({
     queryKey: ['monitoring', params],
     queryFn: () => fetchMonitoringLogs(params),
@@ -24,7 +19,7 @@ function monitoringQueryOptions(params: MonitoringLogsQuery) {
 }
 
 async function fetchMonitoringLogs(
-  params: MonitoringLogsQuery
+  params: FetchMonitoringLogsParams
 ): Promise<FetchMonitoringLogsResponse> {
   try {
     const { type, ...rest } = fetchMonitoringLogsParamsSchema.parse(params);
@@ -63,7 +58,6 @@ export {
   fetchMonitoringLog,
   fetchMonitoringLogs,
   fetchMonitoringLogsParamsSchema,
-  type MonitoringLogsQuery,
   monitoringLogQueryOptions,
   monitoringQueryOptions
 };

@@ -1,20 +1,18 @@
 import { queryOptions } from '@tanstack/react-query';
+import {
+  type ChangePasswordData,
+  type ReauthData,
+  type RecoveryCodesResponse,
+  recoveryCodesResponseSchema,
+  type TwoFactorSetupResponse,
+  twoFactorSetupResponseSchema,
+  type TwoFactorStatus,
+  twoFactorStatusSchema,
+  type UpdateProfileData
+} from 'shared/types/profile';
+import { type User, userSchema } from 'shared/types/users';
 
 import { client, handleApiError } from '@/api/client';
-
-import type {
-  ChangePasswordData,
-  RecoveryCodesResponse,
-  TwoFactorSetupResponse,
-  TwoFactorStatus,
-  UpdateProfileData
-} from '../../shared/types/profile';
-import {
-  recoveryCodesResponseSchema,
-  twoFactorSetupResponseSchema,
-  twoFactorStatusSchema
-} from '../../shared/types/profile';
-import { type User, userSchema } from '../../shared/types/users';
 
 export const profileKeys = {
   me: ['profile', 'me'] as const,
@@ -64,17 +62,8 @@ async function changePassword(
   }
 }
 
-/**
- * Every two-factor call takes an optional `current_password`: the server may
- * answer REAUTH_REQUIRED, and the client then replays the identical request
- * with the password filled in.
- */
-interface Reauth {
-  current_password?: string;
-}
-
 async function startTwoFactorSetup(
-  reauth: Reauth = {}
+  reauth: ReauthData = {}
 ): Promise<TwoFactorSetupResponse> {
   try {
     const response = await client.post('/two-factor/setup', reauth);
@@ -86,7 +75,7 @@ async function startTwoFactorSetup(
 
 async function enableTwoFactor(
   code: string,
-  reauth: Reauth = {}
+  reauth: ReauthData = {}
 ): Promise<RecoveryCodesResponse> {
   try {
     const response = await client.post('/two-factor/enable', {
@@ -101,7 +90,7 @@ async function enableTwoFactor(
 
 async function disableTwoFactor(
   code: string,
-  reauth: Reauth = {}
+  reauth: ReauthData = {}
 ): Promise<{ message: string }> {
   try {
     const response = await client.post('/two-factor/disable', {
@@ -115,7 +104,7 @@ async function disableTwoFactor(
 }
 
 async function regenerateRecoveryCodes(
-  reauth: Reauth = {}
+  reauth: ReauthData = {}
 ): Promise<RecoveryCodesResponse> {
   try {
     const response = await client.post('/two-factor/recovery-codes', reauth);

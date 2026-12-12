@@ -1,7 +1,4 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query';
-
-import { ApiError, client, handleApiError } from '@/api/client';
-
 import {
   type FetchPaymentsParams,
   fetchPaymentsParamsSchema,
@@ -9,13 +6,11 @@ import {
   fetchPaymentsResponseSchema,
   type Payment,
   paymentSchema
-} from '../../shared/types/payments';
+} from 'shared/types/payments';
 
-// Callers name only the filters they care about; the schema fills in paging
-// and sorting defaults.
-type PaymentsQuery = Partial<FetchPaymentsParams>;
+import { ApiError, client, handleApiError } from '@/api/client';
 
-function paymentsQueryOptions(params: PaymentsQuery) {
+function paymentsQueryOptions(params: FetchPaymentsParams) {
   return queryOptions({
     queryKey: ['payments', params],
     queryFn: () => fetchPayments(params),
@@ -24,7 +19,7 @@ function paymentsQueryOptions(params: PaymentsQuery) {
 }
 
 async function fetchPayments(
-  params: PaymentsQuery
+  params: FetchPaymentsParams
 ): Promise<FetchPaymentsResponse> {
   try {
     const response = await client.get('/payments', {
@@ -55,9 +50,4 @@ async function fetchPayment(id: number): Promise<Payment> {
   }
 }
 
-export {
-  fetchPaymentsParamsSchema,
-  paymentQueryOptions,
-  type PaymentsQuery,
-  paymentsQueryOptions
-};
+export { fetchPaymentsParamsSchema, paymentQueryOptions, paymentsQueryOptions };

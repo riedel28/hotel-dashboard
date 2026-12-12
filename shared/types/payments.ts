@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   isoDateStringSchema,
   pageSchema,
+  paginatedResponseSchema,
   perPageSchema,
   searchQuerySchema,
   sortOrderSchema
@@ -65,19 +66,15 @@ export const paymentIdParamsSchema = z.object({
   id: z.coerce.number().int().positive()
 });
 
-export const fetchPaymentsResponseSchema = z.object({
-  index: z.array(paymentSchema),
-  page: z.number().int().positive(),
-  per_page: z.number().int().positive(),
-  total: z.number().int().nonnegative(),
-  page_count: z.number().int().nonnegative()
-});
+export const fetchPaymentsResponseSchema =
+  paginatedResponseSchema(paymentSchema);
 
 export type PaymentType = z.infer<typeof paymentTypeSchema>;
 export type PaymentStage = z.infer<typeof paymentStageSchema>;
 export type CardBrand = z.infer<typeof cardBrandSchema>;
 export type Payment = z.infer<typeof paymentSchema>;
-export type FetchPaymentsParams = z.infer<typeof fetchPaymentsParamsSchema>;
+export type FetchPaymentsParams = z.input<typeof fetchPaymentsParamsSchema>;
+export type ParsedPaymentsParams = z.output<typeof fetchPaymentsParamsSchema>;
 export type FetchPaymentsResponse = z.infer<typeof fetchPaymentsResponseSchema>;
 
 // An authorization not captured within this many days is flagged: the hold

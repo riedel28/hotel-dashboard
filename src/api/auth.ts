@@ -1,13 +1,18 @@
 import {
+  type AcceptInvitationData,
   type AuthResponse,
   authResponseSchema,
+  type AuthUser,
+  authUserSchema,
   type LoginData,
   type LoginResponse,
   loginResponseSchema,
+  type LoginTwoFactorData,
+  type MessageResponse,
+  messageResponseSchema,
   type RegisterData,
-  type User,
-  userSchema
-} from '@/lib/schemas';
+  type SignUpData
+} from 'shared/types/auth';
 
 import { client, handleApiError } from './client';
 
@@ -24,11 +29,7 @@ async function login(user: LoginData): Promise<LoginResponse> {
   }
 }
 
-async function loginTwoFactor(data: {
-  challenge_token: string;
-  code: string;
-  rememberMe?: boolean;
-}): Promise<AuthResponse> {
+async function loginTwoFactor(data: LoginTwoFactorData): Promise<AuthResponse> {
   try {
     const response = await client.post('/auth/login/2fa', data);
     return authResponseSchema.parse(response.data);
@@ -56,73 +57,59 @@ async function logout() {
 
 async function updateSelectedProperty(
   propertyId: string | null
-): Promise<User> {
+): Promise<AuthUser> {
   try {
     const response = await client.patch('/users/me/selected-property', {
       selected_property_id: propertyId
     });
-    return userSchema.parse(response.data);
+    return authUserSchema.parse(response.data);
   } catch (err) {
     handleApiError(err, 'updateSelectedProperty');
   }
 }
 
-interface SignUpData {
-  email: string;
-  password: string;
-  first_name: string;
-  last_name: string;
-}
-
-async function signUp(data: SignUpData): Promise<{ message: string }> {
+async function signUp(data: SignUpData): Promise<MessageResponse> {
   try {
     const response = await client.post('/auth/sign-up', data);
-    return response.data;
+    return messageResponseSchema.parse(response.data);
   } catch (err) {
     handleApiError(err, 'signUp');
   }
 }
 
-async function verifyEmail(token: string): Promise<{ message: string }> {
+async function verifyEmail(token: string): Promise<MessageResponse> {
   try {
     const response = await client.post('/auth/verify-email', { token });
-    return response.data;
+    return messageResponseSchema.parse(response.data);
   } catch (err) {
     handleApiError(err, 'verifyEmail');
   }
 }
 
-async function resendVerification(email: string): Promise<{ message: string }> {
+async function resendVerification(email: string): Promise<MessageResponse> {
   try {
     const response = await client.post('/auth/resend-verification', { email });
-    return response.data;
+    return messageResponseSchema.parse(response.data);
   } catch (err) {
     handleApiError(err, 'resendVerification');
   }
 }
 
-interface AcceptInvitationData {
-  token: string;
-  password: string;
-  first_name?: string;
-  last_name?: string;
-}
-
 async function acceptInvitation(
   data: AcceptInvitationData
-): Promise<{ message: string }> {
+): Promise<MessageResponse> {
   try {
     const response = await client.post('/auth/accept-invitation', data);
-    return response.data;
+    return messageResponseSchema.parse(response.data);
   } catch (err) {
     handleApiError(err, 'acceptInvitation');
   }
 }
 
-async function forgotPassword(email: string): Promise<{ message: string }> {
+async function forgotPassword(email: string): Promise<MessageResponse> {
   try {
     const response = await client.post('/auth/forgot-password', { email });
-    return response.data;
+    return messageResponseSchema.parse(response.data);
   } catch (err) {
     handleApiError(err, 'forgotPassword');
   }
@@ -131,13 +118,13 @@ async function forgotPassword(email: string): Promise<{ message: string }> {
 async function resetPassword(
   token: string,
   password: string
-): Promise<{ message: string }> {
+): Promise<MessageResponse> {
   try {
     const response = await client.post('/auth/reset-password', {
       token,
       password
     });
-    return response.data;
+    return messageResponseSchema.parse(response.data);
   } catch (err) {
     handleApiError(err, 'resetPassword');
   }
