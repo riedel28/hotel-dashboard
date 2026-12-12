@@ -1,5 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ProviderKind, SaveProviderInput } from 'shared/types/providers';
+import type {
+  Provider,
+  ProviderKind,
+  SaveProviderInput
+} from 'shared/types/providers';
 
 import { providerQueryOptions, saveProvider } from '@/api/providers';
 import { useAuth } from '@/auth';
@@ -22,7 +26,9 @@ export function useSaveProvider<K extends ProviderKind>(kind: K) {
   return useMutation({
     mutationFn: (data: SaveProviderInput<K>) => saveProvider(kind, data),
     onSuccess: (data) => {
-      queryClient.setQueryData(queryKey, data);
+      // Named, not inferred: setQueryData cannot resolve a type that still
+      // depends on K.
+      queryClient.setQueryData<Provider | null>(queryKey, data);
     }
   });
 }
