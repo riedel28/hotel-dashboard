@@ -3,6 +3,7 @@ import { I18nProvider } from '@lingui/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
+import { Analytics, type BeforeSendEvent } from '@vercel/analytics/react';
 import React, { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
 
@@ -14,6 +15,7 @@ import { ThemeProvider } from './components/theme-provider';
 import './globals.css';
 import { Toaster } from './components/ui/sonner';
 import { loadCatalog } from './i18n';
+import { redactUrl } from './lib/analytics';
 import { createQueryClient } from './lib/query-client';
 // Import the generated route tree
 import { routeTree } from './routeTree.gen';
@@ -100,6 +102,11 @@ function App() {
   );
 }
 
+const redactEvent = (event: BeforeSendEvent) => ({
+  ...event,
+  url: redactUrl(event.url)
+});
+
 const rootElement = document.getElementById('root')!;
 if (!rootElement.innerHTML) {
   const root = ReactDOM.createRoot(rootElement);
@@ -115,6 +122,7 @@ if (!rootElement.innerHTML) {
           />
         )}
       </QueryClientProvider>
+      {import.meta.env.PROD && <Analytics beforeSend={redactEvent} />}
     </StrictMode>
   );
 }
