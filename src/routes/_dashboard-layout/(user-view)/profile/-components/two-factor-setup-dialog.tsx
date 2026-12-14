@@ -1,5 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   ChevronDownIcon,
   Loader2Icon,
@@ -69,18 +69,13 @@ export function TwoFactorSetupDialog({
   const { t } = useLingui();
   const queryClient = useQueryClient();
 
-  const [step, setStep] = React.useState<Step>('scan');
+  const [formStep, setFormStep] = React.useState<'scan' | 'verify'>('scan');
   const [setupData, setSetupData] =
     React.useState<TwoFactorSetupResponse | null>(null);
   const [code, setCode] = React.useState('');
-  const [codeError, setCodeError] = React.useState<string | null>(null);
   const [attempts, setAttempts] = React.useState(0);
   const [cooldown, setCooldown] = React.useState(0);
-  const [recoveryCodes, setRecoveryCodes] = React.useState<string[] | null>(
-    null
-  );
   const [codesAcknowledged, setCodesAcknowledged] = React.useState(false);
-  const [isVerifying, setIsVerifying] = React.useState(false);
   const [confirmCancel, setConfirmCancel] = React.useState(false);
 
   const setup = useReauthedAction({
@@ -116,57 +111,45 @@ export function TwoFactorSetupDialog({
     return () => window.clearInterval(timer);
   }, [cooldownActive]);
 
-  const verify = async (submitted: string) => {
-    if (cooldown > 0 || isVerifying) return;
-
-    setIsVerifying(true);
-    setCodeError(null);
-
-    try {
-      const result = await enableTwoFactor(submitted);
-      setRecoveryCodes(result.recovery_codes);
-      setStep('codes');
+  const enable = useMutation({
+    mutationFn: (submitted: string) => enableTwoFactor(submitted),
+    // Offline it fails at once: a paused request would hold the dialog open.
+    networkMode: 'always',
+    // The answer is the recovery codes: not kept once the dialog is gone.
+    gcTime: 0,
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: profileKeys.me });
       void queryClient.invalidateQueries({ queryKey: profileKeys.twoFactor });
-    } catch (error) {
+    },
+    onError: () => {
       const nextAttempts = attempts + 1;
-      setAttempts(nextAttempts);
+      const exhausted = nextAttempts >= ATTEMPTS_BEFORE_COOLDOWN;
+      setAttempts(exhausted ? 0 : nextAttempts);
+      if (exhausted) setCooldown(COOLDOWN_SECONDS);
       setCode('');
-
-      if (nextAttempts >= ATTEMPTS_BEFORE_COOLDOWN) {
-        setCooldown(COOLDOWN_SECONDS);
-        setAttempts(0);
-      }
-
-      setCodeError(
-        error instanceof ApiError
-          ? error.message
-          : t`That code isn't valid. Check your app and try again.`
-      );
-    } finally {
-      setIsVerifying(false);
     }
+  });
+
+  const verify = (submitted: string) => {
+    if (cooldownActive || enable.isPending) return;
+    enable.mutate(submitted);
   };
 
-  const enabled = recoveryCodes !== null;
-
-  const requestClose = () => {
-    // The code may be turning 2FA on right now: leaving would promise it stays
-    // off and lose the recovery codes the answer brings.
-    if (isVerifying) return;
-    // Once the codes exist 2FA is already on; closing is finishing, not aborting.
-    if (enabled) {
-      finish();
-      return;
-    }
-    setConfirmCancel(true);
-  };
+  // 2FA is on from the moment the codes exist, and they are the last step.
+  const recoveryCodes = enable.data?.recovery_codes;
+  const step: Step = recoveryCodes ? 'codes' : formStep;
 
   const finish = () => {
     onOpenChange(false);
-    if (enabled) {
-      toast.success(t`Two-factor authentication enabled`);
-    }
+    toast.success(t`Two-factor authentication enabled`);
+  };
+
+  const requestClose = () => {
+    // The answer may turn 2FA on: leaving now would promise it stays off and
+    // lose the recovery codes.
+    if (enable.isPending) return;
+    if (recoveryCodes) finish();
+    else setConfirmCancel(true);
   };
 
   return (
@@ -180,7 +163,7 @@ export function TwoFactorSetupDialog({
         <DialogContent
           className="max-h-[90dvh] gap-0 overflow-y-auto sm:max-w-lg"
           // Small screens get a full-height sheet rather than a floating box.
-          showCloseButton={!confirmCancel && !isVerifying}
+          showCloseButton={!confirmCancel && !enable.isPending}
         >
           <DialogHeader>
             <StepIndicator current={step} />
@@ -222,15 +205,20 @@ export function TwoFactorSetupDialog({
                 code={code}
                 onCodeChange={(value) => {
                   setCode(value);
-                  if (codeError) setCodeError(null);
+                  if (enable.isError) enable.reset();
                 }}
                 onComplete={verify}
-                error={codeError}
+                error={
+                  enable.error &&
+                  (enable.error instanceof ApiError
+                    ? enable.error.message
+                    : t`That code isn't valid. Check your app and try again.`)
+                }
                 cooldown={cooldown}
-                disabled={isVerifying}
+                disabled={enable.isPending}
               />
             )}
-            {step === 'codes' && recoveryCodes && (
+            {recoveryCodes && (
               <div className="space-y-4">
                 <RecoveryCodes codes={recoveryCodes} />
                 <Field orientation="horizontal" className="items-start gap-2.5">
@@ -260,7 +248,7 @@ export function TwoFactorSetupDialog({
                 </Button>
                 <Button
                   type="button"
-                  onClick={() => setStep('verify')}
+                  onClick={() => setFormStep('verify')}
                   disabled={!setupData}
                 >
                   <Trans>Next</Trans>
@@ -272,17 +260,20 @@ export function TwoFactorSetupDialog({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setStep('scan')}
+                  onClick={() => setFormStep('scan')}
+                  disabled={enable.isPending}
                 >
                   <Trans>Back</Trans>
                 </Button>
                 <Button
                   type="button"
-                  onClick={() => void verify(code)}
-                  disabled={!isCompleteOtp(code) || cooldown > 0 || isVerifying}
-                  aria-busy={isVerifying}
+                  onClick={() => verify(code)}
+                  disabled={
+                    !isCompleteOtp(code) || cooldownActive || enable.isPending
+                  }
+                  aria-busy={enable.isPending}
                 >
-                  {isVerifying && (
+                  {enable.isPending && (
                     <Loader2Icon className="animate-spin" aria-hidden="true" />
                   )}
                   {cooldown > 0 ? (
