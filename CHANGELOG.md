@@ -1,3 +1,15 @@
+## [1.42.1](https://github.com/riedel28/hotel-dashboard/compare/v1.42.0...v1.42.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **auth:** refresh the session after a password confirmation ([aa84d1a](https://github.com/riedel28/hotel-dashboard/commit/aa84d1ac67db4a2f00ed37cecd614c1f33800976))
+* **profile:** ask for the password when enabling 2FA needs it ([f0349ab](https://github.com/riedel28/hotel-dashboard/commit/f0349abceab441d701c67ad9069531dc1059d775))
+* **profile:** keep the 2FA setup open while the code is checked ([796d0a8](https://github.com/riedel28/hotel-dashboard/commit/796d0a88ea9d219f59c912c7eb847964404be569))
+* **profile:** offer Undo for a photo saved after leaving the page ([081c8d7](https://github.com/riedel28/hotel-dashboard/commit/081c8d7f6383ce337a1ad56cd8bf0632e24055ee))
+* **profile:** report a failed avatar removal and save one change at a time ([08aefb5](https://github.com/riedel28/hotel-dashboard/commit/08aefb552872eab5f27666ad6be1205da1ffcbfd))
+* **users:** resend the right activation email to a pending user ([26f9570](https://github.com/riedel28/hotel-dashboard/commit/26f9570affc9fc00f9222b92bd445ff093aa1e69))
+
 # [1.42.0](https://github.com/riedel28/hotel-dashboard/compare/v1.41.1...v1.42.0) (2026-12-12)
 
 
