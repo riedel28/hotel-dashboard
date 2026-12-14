@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { User } from 'shared/types/users';
+import { toast } from 'sonner';
 import { beforeEach, expect, test, vi } from 'vitest';
 
-import { updateMe } from '@/api/profile';
+import { profileKeys, updateMe } from '@/api/profile';
 import { render } from '@/test-utils';
 
 import { AvatarField } from './avatar-field';
@@ -105,4 +106,35 @@ test('takes no second change while one is being saved', async () => {
   });
   expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
   expect(avatar).toBeDisabled();
+});
+
+test('Undo puts back the picture the change replaced, even after leaving', async () => {
+  const success = vi.spyOn(toast, 'success');
+  let finish: (saved: User) => void = () => {};
+  save.mockImplementation(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      })
+  );
+  const client = new QueryClient();
+  client.setQueryData(profileKeys.me, user);
+  const { unmount } = render(
+    <QueryClientProvider client={client}>
+      <AvatarField user={user} />
+    </QueryClientProvider>
+  );
+
+  await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
+  unmount();
+  finish({ ...user, avatar_url: null });
+  await waitFor(() => expect(success).toHaveBeenCalledTimes(1));
+
+  const action = success.mock.calls[0]?.[1]?.action as unknown as {
+    onClick: () => void;
+  };
+  action.onClick();
+  await waitFor(() =>
+    expect(save).toHaveBeenLastCalledWith({ avatar_url: user.avatar_url })
+  );
 });

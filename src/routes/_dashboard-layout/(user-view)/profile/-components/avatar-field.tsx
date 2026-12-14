@@ -53,35 +53,26 @@ export function AvatarField({ user }: AvatarFieldProps) {
     user.email[0]?.toUpperCase() ||
     '?';
 
-  // Its variables are the picture being saved (null: removed), kept after a
-  // failure so Retry doesn't make the user pick the file again.
+  // Every change to the picture is one call, and every one of them is reversible
+  // from its toast, which is why removing doesn't ask first. Its variables are
+  // the picture being saved (null: removed), kept after a failure so Retry
+  // doesn't make the user pick the file again.
   const mutation = useMutation({
     // One at a time: an Undo clicked mid-upload waits, so the last change wins.
     scope: { id: 'avatar' },
     mutationFn: (avatar_url: string | null) => updateMe({ avatar_url }),
-    onSuccess: (updated) => {
+    onMutate: () => setRejection(null),
+    onSuccess: (updated, dataUri) => {
+      // Read before it is replaced: the picture this change took the place of.
+      const previous =
+        queryClient.getQueryData<User>(profileKeys.me)?.avatar_url ?? null;
       queryClient.setQueryData(profileKeys.me, updated);
+      toast.success(dataUri ? t`Photo updated` : t`Photo removed`, {
+        duration: UNDO_WINDOW_MS,
+        action: { label: t`Undo`, onClick: () => mutation.mutate(previous) }
+      });
     }
   });
-
-  /**
-   * Every change to the picture is one call, and every one of them is
-   * reversible from its toast — which is why removing doesn't ask first.
-   */
-  const upload = (dataUri: string | null, previousAvatar: string | null) => {
-    setRejection(null);
-    mutation.mutate(dataUri, {
-      onSuccess: () => {
-        toast.success(dataUri ? t`Photo updated` : t`Photo removed`, {
-          duration: UNDO_WINDOW_MS,
-          action: {
-            label: t`Undo`,
-            onClick: () => upload(previousAvatar, dataUri)
-          }
-        });
-      }
-    });
-  };
 
   const acceptFile = async (file: File) => {
     setRejection(null);
@@ -247,7 +238,7 @@ export function AvatarField({ user }: AvatarFieldProps) {
               variant="ghost"
               size="sm"
               disabled={isUploading}
-              onClick={() => upload(null, user.avatar_url ?? null)}
+              onClick={() => mutation.mutate(null)}
             >
               <Trans>Remove</Trans>
             </Button>
@@ -274,9 +265,7 @@ export function AvatarField({ user }: AvatarFieldProps) {
               variant="link"
               size="sm"
               className="h-auto p-0"
-              onClick={() =>
-                upload(mutation.variables, user.avatar_url ?? null)
-              }
+              onClick={() => mutation.mutate(mutation.variables)}
             >
               <Trans>Retry</Trans>
             </Button>
@@ -289,7 +278,7 @@ export function AvatarField({ user }: AvatarFieldProps) {
         onCancel={closeCropper}
         onConfirm={(dataUri) => {
           closeCropper();
-          upload(dataUri, user.avatar_url ?? null);
+          mutation.mutate(dataUri);
         }}
       />
     </div>
