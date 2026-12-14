@@ -3,6 +3,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
 
+import { ApiError } from '@/api/client';
 import { enableTwoFactor } from '@/api/profile';
 import { render } from '@/test-utils';
 
@@ -68,7 +69,11 @@ test('stays open while the code is checked, so the recovery codes are seen', asy
 });
 
 test('a wrong code says so until the next one is typed, the third one waits', async () => {
-  vi.mocked(enableTwoFactor).mockReset().mockRejectedValue(new Error('no'));
+  vi.mocked(enableTwoFactor)
+    .mockReset()
+    .mockRejectedValue(
+      new ApiError("That code isn't valid", 'INVALID_2FA_CODE', 401)
+    );
   const { events } = await openVerifyStep();
 
   for (let attempt = 1; attempt <= 3; attempt++) {
@@ -82,4 +87,40 @@ test('a wrong code says so until the next one is typed, the third one waits', as
 
   expect(screen.getByText(/Too many attempts/)).toBeVisible();
   expect(screen.getByRole('button', { name: /Wait/ })).toBeDisabled();
+});
+
+test('a dropped connection says so and is not counted as a wrong code', async () => {
+  vi.mocked(enableTwoFactor)
+    .mockReset()
+    .mockRejectedValue(new ApiError('Network Error'));
+  const { events } = await openVerifyStep();
+
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    await events.click(screen.getAllByRole('textbox')[0]!);
+    await events.keyboard('123456');
+    expect(await screen.findByText('Network Error')).toBeVisible();
+    expect(enableTwoFactor).toHaveBeenCalledTimes(attempt);
+  }
+
+  expect(screen.queryByText(/Too many attempts/)).toBeNull();
+});
+
+test('asks for the password when the sign-in is too old to enable 2FA', async () => {
+  vi.mocked(enableTwoFactor)
+    .mockReset()
+    .mockImplementation(async (_code, reauth) => {
+      if (reauth?.current_password) return { recovery_codes: ['a1b2-c3d4'] };
+      throw new ApiError('Confirm your password', 'REAUTH_REQUIRED', 401);
+    });
+  const { events } = await openVerifyStep();
+
+  await events.click(screen.getAllByRole('textbox')[0]!);
+  await events.keyboard('123456');
+  await events.type(await screen.findByLabelText('Password'), 'secret');
+  await events.click(screen.getByRole('button', { name: 'Continue' }));
+
+  expect(await screen.findByText('a1b2-c3d4')).toBeInTheDocument();
+  expect(enableTwoFactor).toHaveBeenLastCalledWith('123456', {
+    current_password: 'secret'
+  });
 });

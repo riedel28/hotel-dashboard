@@ -40,24 +40,17 @@ export function TwoFactorDisableDialog({
 
   const [code, setCode] = React.useState('');
   const [useRecoveryCode, setUseRecoveryCode] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
 
   const action = useReauthedAction({
-    action: (reauth) => disableTwoFactor(code, reauth),
+    action: (reauth, submitted: string) => disableTwoFactor(submitted, reauth),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: profileKeys.me });
       void queryClient.invalidateQueries({ queryKey: profileKeys.twoFactor });
       onOpenChange(false);
       toast.success(t`Two-factor authentication disabled`);
-    },
-    onError: (caught) => {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : t`That code isn't valid. Try again.`
-      );
     }
   });
+  const { error } = action;
 
   const canSubmit = useRecoveryCode
     ? recoveryCodeSchema.safeParse(code.trim()).success
@@ -65,13 +58,22 @@ export function TwoFactorDisableDialog({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange}>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          // The request may turn 2FA off: leaving now would promise it stays on.
+          if (!action.isRunning) onOpenChange(next);
+        }}
+        // Closed it stays mounted: don't keep the password and code around.
+        onOpenChangeComplete={(isOpen) => {
+          if (!isOpen) action.reset();
+        }}
+      >
         <DialogContent className="sm:max-w-md">
           <form
             onSubmit={(event) => {
               event.preventDefault();
-              setError(null);
-              action.run();
+              action.run(code);
             }}
           >
             <DialogHeader>
@@ -131,7 +133,7 @@ export function TwoFactorDisableDialog({
                     />
                   )}
 
-                  {error && <FieldError errors={[{ message: error }]} />}
+                  {error && <FieldError errors={[error]} />}
                 </div>
               </Field>
 
@@ -143,7 +145,7 @@ export function TwoFactorDisableDialog({
                 onClick={() => {
                   setUseRecoveryCode((value) => !value);
                   setCode('');
-                  setError(null);
+                  if (error) action.reset();
                 }}
               >
                 {useRecoveryCode ? (
@@ -159,6 +161,7 @@ export function TwoFactorDisableDialog({
                 type="button"
                 variant="outline"
                 onClick={() => onOpenChange(false)}
+                disabled={action.isRunning}
               >
                 <Trans>Keep it on</Trans>
               </Button>
