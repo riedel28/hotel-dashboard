@@ -99,12 +99,14 @@ async function inviteUser(data: InviteUserData): Promise<User> {
   }
 }
 
-async function resendInvitation(userId: number): Promise<{ message: string }> {
+async function resendActivationEmail(
+  userId: number
+): Promise<{ message: string }> {
   try {
     const response = await client.post(`/users/invite/${userId}/resend`);
     return response.data;
   } catch (err) {
-    handleApiError(err, 'resendInvitation');
+    handleApiError(err, 'resendActivationEmail');
   }
 }
 
@@ -121,7 +123,7 @@ export {
   type InviteUserData,
   inviteUser,
   type Role,
-  resendInvitation,
+  resendActivationEmail,
   roleSchema,
   type UpdateUserData,
   type User,

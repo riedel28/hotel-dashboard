@@ -376,24 +376,41 @@ async function updateMe(req: AuthenticatedRequest, res: Response) {
   }
 }
 
-/** A link to mail to a user's new address, after their email changed. */
-interface NewAddressLink {
+/** The link a pending user opens to activate their account. */
+interface ActivationLink {
   email: string;
   token: string;
   type: 'verification' | 'invitation';
 }
 
+/** An invitation until it is accepted, which is when the password is set. */
+function activationType(user: {
+  password: string | null;
+}): ActivationLink['type'] {
+  return user.password ? 'verification' : 'invitation';
+}
+
+async function sendActivationEmail(
+  req: Request,
+  { email, token, type }: ActivationLink
+) {
+  if (type === 'verification') {
+    await sendVerificationEmail(email, token);
+  } else {
+    await sendInvitationFrom(req, email, token);
+  }
+}
+
 /**
  * A new address is unproven, so changing the email unverifies it (the caller
- * sets `email_verified`) and issues a fresh link for it: a verification link to
- * a user with a password, a new invitation to one who hasn't accepted theirs
- * yet. Every link already sent to the old address dies with the change.
+ * sets `email_verified`) and issues a fresh activation link for it. Every link
+ * already sent to the old address dies with the change.
  */
 async function linkForNewAddress(
   tx: Transaction,
   userId: number,
   email: string
-): Promise<NewAddressLink | null> {
+): Promise<ActivationLink | null> {
   const current = await tx.query.users.findFirst({
     columns: { email: true, password: true },
     where: eq(users.id, userId)
@@ -404,7 +421,7 @@ async function linkForNewAddress(
   }
 
   await revokeTokens(tx, userId);
-  const type = current.password ? 'verification' : 'invitation';
+  const type = activationType(current);
   return { email, type, token: await createToken(tx, userId, type) };
 }
 
@@ -412,13 +429,9 @@ async function linkForNewAddress(
  * Sent after the commit, and not fatal: the change is saved either way, and
  * the admin (or the user, from their profile) can resend the link.
  */
-async function sendNewAddressLink(req: Request, link: NewAddressLink) {
+async function sendNewAddressLink(req: Request, link: ActivationLink) {
   try {
-    if (link.type === 'verification') {
-      await sendVerificationEmail(link.email, link.token);
-    } else {
-      await sendInvitationFrom(req, link.email, link.token);
-    }
+    await sendActivationEmail(req, link);
   } catch (error) {
     console.error('Email change link error:', error);
   }
@@ -656,11 +669,7 @@ async function inviteUser(req: Request, res: Response) {
   }
 }
 
-/**
- * Resends the link a pending user still has to open: an invitation to one who
- * hasn't accepted theirs, a verification link to one who has a password.
- */
-async function resendInvitation(req: Request, res: Response) {
+async function resendActivationEmail(req: Request, res: Response) {
   const userId = Number(req.params.id);
 
   try {
@@ -677,18 +686,14 @@ async function resendInvitation(req: Request, res: Response) {
       return res.status(400).json({ error: 'User is already verified' });
     }
 
-    if (user.password) {
-      const token = await issueToken(db, userId, 'verification');
-      await sendVerificationEmail(user.email, token);
-    } else {
-      const token = await issueToken(db, userId, 'invitation');
-      await sendInvitationFrom(req, user.email, token);
-    }
+    const type = activationType(user);
+    const token = await issueToken(db, userId, type);
+    await sendActivationEmail(req, { email: user.email, token, type });
 
     res.status(200).json({ message: 'Activation email resent successfully' });
   } catch (error) {
-    console.error('Resend invitation error:', error);
-    res.status(500).json({ error: 'Failed to resend invitation' });
+    console.error('Resend activation email error:', error);
+    res.status(500).json({ error: 'Failed to resend the activation email' });
   }
 }
 
@@ -699,7 +704,7 @@ export {
   getUserById,
   getUsers,
   inviteUser,
-  resendInvitation,
+  resendActivationEmail,
   updateMe,
   updateSelectedProperty,
   updateUser
