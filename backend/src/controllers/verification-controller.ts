@@ -5,7 +5,8 @@ import { isDemoEmail } from '../../../shared/demo';
 import { db } from '../db/pool';
 import { emailVerificationTokens, users } from '../db/schema';
 import { consumeToken, issueToken } from '../db/verification-tokens';
-import { sendPasswordResetEmail, sendVerificationEmail } from '../utils/email';
+import { issueActivationLink, sendActivationEmail } from '../utils/activation';
+import { sendPasswordResetEmail } from '../utils/email';
 import { hashPassword } from '../utils/password';
 
 async function signUp(req: Request, res: Response) {
@@ -33,11 +34,13 @@ async function signUp(req: Request, res: Response) {
         last_name,
         email_verified: false
       })
-      .returning({ id: users.id, email: users.email });
+      .returning({
+        id: users.id,
+        email: users.email,
+        password: users.password
+      });
 
-    const token = await issueToken(db, newUser.id, 'verification');
-
-    await sendVerificationEmail(email, token);
+    await sendActivationEmail(await issueActivationLink(db, newUser));
 
     res.status(201).json({
       message:
@@ -120,7 +123,7 @@ async function resendVerification(req: Request, res: Response) {
     }
 
     const user = await db.query.users.findFirst({
-      columns: { id: true, email_verified: true },
+      columns: { id: true, email: true, email_verified: true, password: true },
       where: eq(users.email, email)
     });
 
@@ -128,8 +131,7 @@ async function resendVerification(req: Request, res: Response) {
       return res.status(200).json(genericResponse);
     }
 
-    const token = await issueToken(db, user.id, 'verification');
-    await sendVerificationEmail(email, token);
+    await sendActivationEmail(await issueActivationLink(db, user));
 
     res.status(200).json(genericResponse);
   } catch (error) {

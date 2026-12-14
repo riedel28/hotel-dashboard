@@ -47,51 +47,37 @@ export function AvatarField({ user }: AvatarFieldProps) {
   const [isDragging, setIsDragging] = React.useState(false);
   const [rejection, setRejection] = React.useState<string | null>(null);
   const [pending, setPending] = React.useState<LoadedImage | null>(null);
-  /** Shown instead of the saved avatar while an upload is in flight. */
-  const [preview, setPreview] = React.useState<string | null>(null);
-  const [failed, setFailed] = React.useState<string | null>(null);
-  const [imageBroken, setImageBroken] = React.useState(false);
 
   const initials =
     `${user.first_name?.[0] ?? ''}${user.last_name?.[0] ?? ''}`.toUpperCase() ||
     user.email[0]?.toUpperCase() ||
     '?';
 
+  // Every change to the picture is one call, and every one of them is reversible
+  // from its toast, which is why removing doesn't ask first. Its variables are
+  // the picture being saved (null: removed), kept after a failure so Retry
+  // doesn't make the user pick the file again.
   const mutation = useMutation({
+    // One at a time: an Undo clicked mid-upload waits, so the last change wins.
+    scope: { id: 'avatar' },
     mutationFn: (avatar_url: string | null) => updateMe({ avatar_url }),
-    onSuccess: (updated) => {
+    onMutate: () => setRejection(null),
+    onSuccess: (updated, dataUri) => {
+      // Read before it is replaced: the picture this change took the place of.
+      const previous =
+        queryClient.getQueryData<User>(profileKeys.me)?.avatar_url ?? null;
       queryClient.setQueryData(profileKeys.me, updated);
-      setPreview(null);
-      setFailed(null);
-      setImageBroken(false);
-    },
-    onError: () => {
-      // Hold on to the bytes so Retry doesn't make the user pick the file again.
-      setFailed(preview);
+      toast.success(dataUri ? t`Photo updated` : t`Photo removed`, {
+        duration: UNDO_WINDOW_MS,
+        action: { label: t`Undo`, onClick: () => mutation.mutate(previous) }
+      });
     }
   });
 
-  /**
-   * Every change to the picture is one call, and every one of them is
-   * reversible from its toast — which is why removing doesn't ask first.
-   */
-  const upload = (dataUri: string | null, previousAvatar: string | null) => {
-    setPreview(dataUri);
-    mutation.mutate(dataUri, {
-      onSuccess: () => {
-        toast.success(dataUri ? t`Photo updated` : t`Photo removed`, {
-          duration: UNDO_WINDOW_MS,
-          action: {
-            label: t`Undo`,
-            onClick: () => upload(previousAvatar, dataUri)
-          }
-        });
-      }
-    });
-  };
-
   const acceptFile = async (file: File) => {
     setRejection(null);
+    // A new file takes over from the one that failed.
+    if (mutation.isError) mutation.reset();
 
     if (file.size > MAX_SOURCE_BYTES) {
       setRejection(
@@ -148,8 +134,9 @@ export function AvatarField({ user }: AvatarFieldProps) {
 
   const closeCropper = () => setPending(null);
 
-  const displayedAvatar = preview ?? user.avatar_url ?? null;
   const isUploading = mutation.isPending;
+  const displayedAvatar =
+    (isUploading ? mutation.variables : user.avatar_url) ?? null;
 
   return (
     <div className="flex items-center gap-4">
@@ -172,6 +159,7 @@ export function AvatarField({ user }: AvatarFieldProps) {
           handleFiles(event.dataTransfer.files);
         }}
         aria-label={t`Change profile picture`}
+        disabled={isUploading}
         className={cn(
           'relative grid size-18 shrink-0 place-items-center rounded-full border-2 border-dashed border-transparent p-1 transition-transform sm:size-24',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current',
@@ -187,13 +175,7 @@ export function AvatarField({ user }: AvatarFieldProps) {
           size="xl"
           className="size-full border"
         >
-          {displayedAvatar && !imageBroken && (
-            <AvatarImage
-              src={displayedAvatar}
-              alt=""
-              onError={() => setImageBroken(true)}
-            />
-          )}
+          {displayedAvatar && <AvatarImage src={displayedAvatar} alt="" />}
           <AvatarFallback className="text-xl font-medium">
             {initials}
           </AvatarFallback>
@@ -256,7 +238,7 @@ export function AvatarField({ user }: AvatarFieldProps) {
               variant="ghost"
               size="sm"
               disabled={isUploading}
-              onClick={() => upload(null, user.avatar_url ?? null)}
+              onClick={() => mutation.mutate(null)}
             >
               <Trans>Remove</Trans>
             </Button>
@@ -269,17 +251,21 @@ export function AvatarField({ user }: AvatarFieldProps) {
           </p>
         )}
 
-        {failed && (
+        {mutation.isError && (
           <p role="alert" className="flex items-center gap-2 text-sm">
             <span className="text-danger">
-              <Trans>Upload failed.</Trans>
+              {mutation.variables === null ? (
+                <Trans>Couldn't remove the photo.</Trans>
+              ) : (
+                <Trans>Upload failed.</Trans>
+              )}
             </span>
             <Button
               type="button"
               variant="link"
               size="sm"
               className="h-auto p-0"
-              onClick={() => upload(failed, user.avatar_url ?? null)}
+              onClick={() => mutation.mutate(mutation.variables)}
             >
               <Trans>Retry</Trans>
             </Button>
@@ -292,7 +278,7 @@ export function AvatarField({ user }: AvatarFieldProps) {
         onCancel={closeCropper}
         onConfirm={(dataUri) => {
           closeCropper();
-          upload(dataUri, user.avatar_url ?? null);
+          mutation.mutate(dataUri);
         }}
       />
     </div>

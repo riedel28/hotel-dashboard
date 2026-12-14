@@ -7,7 +7,7 @@ import * as React from 'react';
 import { toast } from 'sonner';
 
 import { isDemoForbidden } from '@/api/client';
-import { resendInvitation, type User } from '@/api/users';
+import { resendActivationEmail, type User } from '@/api/users';
 import { type DataGridFeatures } from '@/components/ui/data-grid';
 import { DataGridRowActions } from '@/components/ui/data-grid-row-actions';
 import {
@@ -29,13 +29,15 @@ export function RowActions({ row, onEdit }: RowActionsProps) {
   const [showDeleteDialog, setShowDeleteDialog] = React.useState(false);
 
   const resendMutation = useMutation({
-    mutationFn: () => resendInvitation(row.original.id),
+    mutationFn: () => resendActivationEmail(row.original.id),
     onSuccess: () => {
-      toast.success(t`Invitation resent successfully`);
+      toast.success(t`Activation email resent`);
     },
     onError: (error) => {
       toast.error(
-        isDemoForbidden(error) ? error.message : t`Failed to resend invitation`
+        isDemoForbidden(error)
+          ? error.message
+          : t`Failed to resend the activation email`
       );
     }
   });
@@ -57,7 +59,7 @@ export function RowActions({ row, onEdit }: RowActionsProps) {
                 disabled={resendMutation.isPending}
               >
                 <MailIcon />
-                <Trans>Resend invitation</Trans>
+                <Trans>Resend activation email</Trans>
               </DropdownMenuItem>
             </>
           )}

@@ -22,6 +22,8 @@ export interface JWTPayload {
   purpose?: TokenPurpose;
   /** Issued-at, in seconds. Used by requireFreshAuth. */
   iat?: number;
+  /** Expiry, in seconds. */
+  exp?: number;
   [key: string]: unknown;
 }
 
@@ -41,7 +43,7 @@ function getSecretKey() {
 }
 
 async function generateToken(
-  payload: Omit<JWTPayload, 'purpose' | 'iat'>,
+  payload: Omit<JWTPayload, 'purpose' | 'iat' | 'exp'>,
   options?: { rememberMe?: boolean }
 ): Promise<string> {
   const shortExpiration = '24h';
@@ -71,7 +73,8 @@ async function verifyToken(token: string): Promise<JWTPayload> {
     is_admin: payload.is_admin as boolean,
     token_version: (payload.token_version as number) ?? 0,
     purpose: 'auth',
-    iat: payload.iat
+    iat: payload.iat,
+    exp: payload.exp
   };
 }
 

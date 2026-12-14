@@ -69,34 +69,24 @@ export function TwoFactorSetupDialog({
   const { t } = useLingui();
   const queryClient = useQueryClient();
 
-  const [step, setStep] = React.useState<Step>('scan');
-  const [setupData, setSetupData] =
-    React.useState<TwoFactorSetupResponse | null>(null);
+  const [formStep, setFormStep] = React.useState<'scan' | 'verify'>('scan');
   const [code, setCode] = React.useState('');
-  const [codeError, setCodeError] = React.useState<string | null>(null);
   const [attempts, setAttempts] = React.useState(0);
   const [cooldown, setCooldown] = React.useState(0);
-  const [recoveryCodes, setRecoveryCodes] = React.useState<string[] | null>(
-    null
-  );
   const [codesAcknowledged, setCodesAcknowledged] = React.useState(false);
-  const [isVerifying, setIsVerifying] = React.useState(false);
   const [confirmCancel, setConfirmCancel] = React.useState(false);
 
   const setup = useReauthedAction({
     action: startTwoFactorSetup,
-    onSuccess: (data) => setSetupData(data),
     onError: (error) => {
-      toast.error(
-        error instanceof Error ? error.message : t`Couldn't start setup`
-      );
+      toast.error(error.message);
       onOpenChange(false);
     },
     // Nothing is set up yet, so there is nothing to confirm abandoning.
     onCancel: () => onOpenChange(false)
   });
 
-  const { run: runSetup } = setup;
+  const { run: runSetup, data: setupData } = setup;
 
   // Fetch a QR the moment the dialog opens; the first step is useless without
   // it. Each opening is a fresh mount (the caller keys it), so state starts clean.
@@ -116,54 +106,45 @@ export function TwoFactorSetupDialog({
     return () => window.clearInterval(timer);
   }, [cooldownActive]);
 
-  const verify = async (submitted: string) => {
-    if (cooldown > 0 || isVerifying) return;
-
-    setIsVerifying(true);
-    setCodeError(null);
-
-    try {
-      const result = await enableTwoFactor(submitted);
-      setRecoveryCodes(result.recovery_codes);
-      setStep('codes');
+  const enable = useReauthedAction({
+    action: (reauth, submitted: string) => enableTwoFactor(submitted, reauth),
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: profileKeys.me });
       void queryClient.invalidateQueries({ queryKey: profileKeys.twoFactor });
-    } catch (error) {
-      const nextAttempts = attempts + 1;
-      setAttempts(nextAttempts);
+    },
+    onError: (error) => {
       setCode('');
-
-      if (nextAttempts >= ATTEMPTS_BEFORE_COOLDOWN) {
-        setCooldown(COOLDOWN_SECONDS);
-        setAttempts(0);
+      // Only wrong codes count: a dropped connection is no guess.
+      if (!(error instanceof ApiError && error.code === 'INVALID_2FA_CODE')) {
+        return;
       }
-
-      setCodeError(
-        error instanceof ApiError
-          ? error.message
-          : t`That code isn't valid. Check your app and try again.`
-      );
-    } finally {
-      setIsVerifying(false);
+      const nextAttempts = attempts + 1;
+      const exhausted = nextAttempts >= ATTEMPTS_BEFORE_COOLDOWN;
+      setAttempts(exhausted ? 0 : nextAttempts);
+      if (exhausted) setCooldown(COOLDOWN_SECONDS);
     }
+  });
+
+  const verify = (submitted: string) => {
+    if (cooldownActive || enable.isRunning) return;
+    enable.run(submitted);
   };
 
-  const enabled = recoveryCodes !== null;
-
-  const requestClose = () => {
-    // Once the codes exist 2FA is already on; closing is finishing, not aborting.
-    if (enabled) {
-      finish();
-      return;
-    }
-    setConfirmCancel(true);
-  };
+  // 2FA is on from the moment the codes exist, and they are the last step.
+  const recoveryCodes = enable.data?.recovery_codes;
+  const step: Step = recoveryCodes ? 'codes' : formStep;
 
   const finish = () => {
     onOpenChange(false);
-    if (enabled) {
-      toast.success(t`Two-factor authentication enabled`);
-    }
+    toast.success(t`Two-factor authentication enabled`);
+  };
+
+  const requestClose = () => {
+    // The answer may turn 2FA on: leaving now would promise it stays off and
+    // lose the recovery codes.
+    if (enable.isRunning) return;
+    if (recoveryCodes) finish();
+    else setConfirmCancel(true);
   };
 
   return (
@@ -173,11 +154,19 @@ export function TwoFactorSetupDialog({
         onOpenChange={(next) => {
           if (!next) requestClose();
         }}
+        // Closed it stays mounted: don't keep the password, the secret and the
+        // recovery codes around. Not sooner, or the close would animate a
+        // dialog jumping back to its first step.
+        onOpenChangeComplete={(isOpen) => {
+          if (isOpen) return;
+          setup.reset();
+          enable.reset();
+        }}
       >
         <DialogContent
           className="max-h-[90dvh] gap-0 overflow-y-auto sm:max-w-lg"
           // Small screens get a full-height sheet rather than a floating box.
-          showCloseButton={!confirmCancel}
+          showCloseButton={!confirmCancel && !enable.isRunning}
         >
           <DialogHeader>
             <StepIndicator current={step} />
@@ -219,15 +208,15 @@ export function TwoFactorSetupDialog({
                 code={code}
                 onCodeChange={(value) => {
                   setCode(value);
-                  if (codeError) setCodeError(null);
+                  if (enable.error) enable.reset();
                 }}
                 onComplete={verify}
-                error={codeError}
+                error={enable.error}
                 cooldown={cooldown}
-                disabled={isVerifying}
+                disabled={enable.isRunning}
               />
             )}
-            {step === 'codes' && recoveryCodes && (
+            {recoveryCodes && (
               <div className="space-y-4">
                 <RecoveryCodes codes={recoveryCodes} />
                 <Field orientation="horizontal" className="items-start gap-2.5">
@@ -257,7 +246,7 @@ export function TwoFactorSetupDialog({
                 </Button>
                 <Button
                   type="button"
-                  onClick={() => setStep('verify')}
+                  onClick={() => setFormStep('verify')}
                   disabled={!setupData}
                 >
                   <Trans>Next</Trans>
@@ -269,17 +258,20 @@ export function TwoFactorSetupDialog({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => setStep('scan')}
+                  onClick={() => setFormStep('scan')}
+                  disabled={enable.isRunning}
                 >
                   <Trans>Back</Trans>
                 </Button>
                 <Button
                   type="button"
-                  onClick={() => void verify(code)}
-                  disabled={!isCompleteOtp(code) || cooldown > 0 || isVerifying}
-                  aria-busy={isVerifying}
+                  onClick={() => verify(code)}
+                  disabled={
+                    !isCompleteOtp(code) || cooldownActive || enable.isRunning
+                  }
+                  aria-busy={enable.isRunning}
                 >
-                  {isVerifying && (
+                  {enable.isRunning && (
                     <Loader2Icon className="animate-spin" aria-hidden="true" />
                   )}
                   {cooldown > 0 ? (
@@ -304,6 +296,7 @@ export function TwoFactorSetupDialog({
       </Dialog>
 
       {setup.dialog}
+      {enable.dialog}
 
       <AlertDialog open={confirmCancel} onOpenChange={setConfirmCancel}>
         <AlertDialogContent className="sm:max-w-sm">
@@ -351,7 +344,7 @@ function StepIndicator({ current }: { current: Step }) {
   );
 }
 
-function ScanStep({ data }: { data: TwoFactorSetupResponse | null }) {
+function ScanStep({ data }: { data: TwoFactorSetupResponse | undefined }) {
   const { t } = useLingui();
 
   if (!data) {
@@ -437,7 +430,7 @@ function VerifyStep({
   code: string;
   onCodeChange: (value: string) => void;
   onComplete: (value: string) => void;
-  error: string | null;
+  error: Error | null;
   cooldown: number;
   disabled: boolean;
 }) {
@@ -452,7 +445,7 @@ function VerifyStep({
         aria-describedby="totp-hint"
         autoFocus
       />
-      {error && <FieldError errors={[{ message: error }]} />}
+      {error && <FieldError errors={[error]} />}
       {cooldown > 0 && (
         <p className="text-sm text-muted-foreground">
           <Trans>Too many attempts. Try again in {cooldown} seconds.</Trans>

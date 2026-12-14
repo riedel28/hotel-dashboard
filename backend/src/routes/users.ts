@@ -17,7 +17,7 @@ import {
   getUserById,
   getUsers,
   inviteUser,
-  resendInvitation,
+  resendActivationEmail,
   updateMe,
   updateSelectedProperty,
   updateUser
@@ -45,13 +45,13 @@ router.post(
   inviteUser
 );
 
-// Resend invitation (admin only)
+// Resend a pending user's activation email (admin only)
 router.post(
   '/invite/:id/resend',
   requireAdmin,
   forbidDemo,
   validateParams(userIdParamsSchema),
-  resendInvitation
+  resendActivationEmail
 );
 
 // Create user (admin only)

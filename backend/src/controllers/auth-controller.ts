@@ -11,34 +11,17 @@ import {
   generateToken,
   verifyChallengeToken
 } from '../utils/jwt';
+import { cookieOptions, issueSession, setAuthCookie } from '../utils/session';
 import {
   isRecoveryCodeFormat,
   matchRecoveryCode,
   verifyTotpCode
 } from '../utils/totp';
 
-const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 // Valid 60-char bcrypt hash used to equalize login timing when a user does
 // not exist or has no password set yet.
 const DUMMY_PASSWORD_HASH =
   '$2b$10$000000000000000000000u0000000000000000000000000000000';
-
-const isProduction = env.NODE_ENV === 'production';
-
-const cookieOptions = {
-  httpOnly: true,
-  secure: isProduction,
-  sameSite: 'lax' as const,
-  path: '/'
-};
-
-function setAuthCookie(res: Response, token: string, rememberMe = false) {
-  res.cookie('auth_token', token, {
-    ...cookieOptions,
-    maxAge: rememberMe ? THIRTY_DAYS_MS : ONE_DAY_MS
-  });
-}
 
 async function register(req: AuthenticatedRequest, res: Response) {
   try {
@@ -85,53 +68,6 @@ async function register(req: AuthenticatedRequest, res: Response) {
     console.error('Registration error:', error);
     res.status(500).json({ error: 'Failed to create user' });
   }
-}
-
-/**
- * Loads the user, mints the session token and sets the cookie. Shared by the
- * single-step login and the second step of a 2FA login so both produce an
- * identical session.
- */
-async function issueSession(
-  res: Response,
-  userId: number,
-  rememberMe: boolean
-) {
-  const [user] = await db
-    .select({
-      id: users.id,
-      email: users.email,
-      first_name: users.first_name,
-      last_name: users.last_name,
-      country_code: users.country_code,
-      is_admin: users.is_admin,
-      selected_property_id: users.selected_property_id,
-      token_version: users.token_version,
-      created_at: users.created_at,
-      updated_at: users.updated_at
-    })
-    .from(users)
-    .where(eq(users.id, userId));
-
-  if (!user) return null;
-
-  const { token_version, ...publicUser } = user;
-
-  const token = await generateToken(
-    {
-      id: String(user.id),
-      email: user.email,
-      first_name: user.first_name || '',
-      last_name: user.last_name || '',
-      is_admin: user.is_admin,
-      token_version
-    },
-    { rememberMe }
-  );
-
-  setAuthCookie(res, token, rememberMe);
-
-  return publicUser;
 }
 
 async function login(req: AuthenticatedRequest, res: Response) {

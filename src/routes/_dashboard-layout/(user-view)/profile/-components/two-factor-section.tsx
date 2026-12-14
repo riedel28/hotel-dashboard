@@ -1,4 +1,4 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { Trans } from '@lingui/react/macro';
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -51,7 +51,6 @@ dayjs.extend(relativeTime);
 const LOW_RECOVERY_CODES = 4;
 
 export function TwoFactorSection() {
-  const { t } = useLingui();
   const queryClient = useQueryClient();
   const { data: status } = useSuspenseQuery(twoFactorStatusQueryOptions());
 
@@ -67,22 +66,16 @@ export function TwoFactorSection() {
   const closeDialog = (open: boolean) => {
     if (!open) setDialog(({ opening }) => ({ open: null, opening }));
   };
-  const [freshCodes, setFreshCodes] = React.useState<string[] | null>(null);
 
   const regenerate = useReauthedAction({
     action: regenerateRecoveryCodes,
-    onSuccess: (result) => {
-      setFreshCodes(result.recovery_codes);
+    onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: profileKeys.twoFactor });
     },
-    onError: (error) => {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : t`Couldn't generate new recovery codes`
-      );
-    }
+    onError: (error) => toast.error(error.message)
   });
+
+  const freshCodes = regenerate.data?.recovery_codes;
 
   return (
     <ProfileSection
@@ -177,7 +170,7 @@ export function TwoFactorSection() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={regenerate.run}
+                  onClick={() => regenerate.run()}
                   disabled={regenerate.isRunning}
                   aria-busy={regenerate.isRunning}
                 >
@@ -251,9 +244,9 @@ export function TwoFactorSection() {
       {regenerate.dialog}
 
       <Dialog
-        open={freshCodes !== null}
+        open={Boolean(freshCodes)}
         onOpenChange={(open) => {
-          if (!open) setFreshCodes(null);
+          if (!open) regenerate.reset();
         }}
       >
         <DialogContent className="sm:max-w-lg">
@@ -270,7 +263,7 @@ export function TwoFactorSection() {
           </DialogHeader>
           {freshCodes && <RecoveryCodes codes={freshCodes} />}
           <DialogFooter>
-            <Button type="button" onClick={() => setFreshCodes(null)}>
+            <Button type="button" onClick={regenerate.reset}>
               <Trans>Done</Trans>
             </Button>
           </DialogFooter>

@@ -78,7 +78,7 @@ msgid "{0, plural, one {# night} other {# nights}}"
 msgstr "{0, plural, one {# Nacht} other {# Nächte}}"
 
 #. placeholder {0}: 0
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:370
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:376
 msgid "{0, plural, one {# property} other {# properties}}"
 msgstr "{0, plural, one {# Unterkunft} other {# Unterkünfte}}"
 
@@ -128,7 +128,7 @@ msgid "{0} of {plannedTotal} guests registered"
 msgstr "{0} von {plannedTotal} Gästen erfasst"
 
 #. placeholder {0}: status.recovery_codes_remaining
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:162
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:155
 msgid "{0} of 10 codes remaining"
 msgstr "Noch {0} von 10 Codes"
 
@@ -153,7 +153,7 @@ msgstr "{0} Rollen insgesamt"
 #~ msgstr "{0}, {1}"
 
 #. placeholder {0}: selected.name
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:82
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:83
 msgid "{0}, property"
 msgstr "{0}, Objekt"
 
@@ -178,7 +178,7 @@ msgstr "{deleteCount, plural, one {Mir ist bewusst, dass # Zimmer gelöscht wird
 msgid "{failedCount} of {0} tests failed"
 msgstr "{failedCount} von {0} Tests fehlgeschlagen"
 
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:373
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:379
 msgid "{found} of {loaded} properties"
 msgstr "{found} von {loaded} Unterkünften"
 
@@ -240,7 +240,7 @@ msgstr "{shown} von {total} sichtbar"
 #~ msgid "{staleDays, plural, one {Not captured for # day} other {Not captured for # days}}"
 #~ msgstr "{staleDays, plural, one {Seit # Tag nicht erfasst} other {Seit # Tagen nicht erfasst}}"
 
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:383
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:389
 msgid "{total, plural, one {# property} other {# properties}}"
 msgstr ""
 
@@ -306,7 +306,7 @@ msgstr "Eine Unterkunft hat je Art genau einen Anbieter. Wenn Sie {name} verbind
 msgid "A room with this number already exists"
 msgstr "Ein Zimmer mit dieser Nummer existiert bereits"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:92
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:85
 msgid "A second step at sign-in, from an app on your phone."
 msgstr "Ein zweiter Schritt bei der Anmeldung, über eine App auf Ihrem Telefon."
 
@@ -355,6 +355,10 @@ msgstr "Aktivieren"
 #: src/routes/_auth-layout/auth/accept-invitation.tsx:279
 msgid "Activate Account"
 msgstr "Konto aktivieren"
+
+#: src/routes/_dashboard-layout/(user-view)/users/-components/row-actions.tsx:34
+msgid "Activation email resent"
+msgstr "Aktivierungs-E-Mail erneut gesendet"
 
 #: src/routes/_dashboard-layout/(user-view)/(front-office)/reservations/-components/reservation-status-filter.tsx:61
 #: src/routes/_dashboard-layout/(user-view)/checkin-page/-components/checkin-header.tsx:59
@@ -505,7 +509,7 @@ msgstr "Zu „{parentTitle}“ hinzufügen"
 #~ msgstr "Benutzer hinzufügen"
 
 #. placeholder {0}: dayjs(status.enabled_at).format('D MMM YYYY')
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:127
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:120
 msgid "Added on {0}"
 msgstr "Hinzugefügt am {0}"
 
@@ -599,7 +603,7 @@ msgstr "Erwachsene"
 #~ msgid "Adyen connected"
 #~ msgstr "Adyen verbunden"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:217
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:210
 msgid "After entering your password you'll enter a 6-digit code from an authenticator app on your phone. It takes about a minute to set up."
 msgstr "Nach der Eingabe Ihres Passworts geben Sie einen 6-stelligen Code aus einer Authenticator-App auf Ihrem Telefon ein. Die Einrichtung dauert etwa eine Minute."
 
@@ -645,7 +649,7 @@ msgstr "Alle Etagen"
 #~ msgid "All logs"
 #~ msgstr ""
 
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:172
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:173
 msgid "All properties"
 msgstr "Alle Objekte"
 
@@ -866,7 +870,7 @@ msgstr "Authentifizierung"
 msgid "Authentication code"
 msgstr "Authentifizierungscode"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:123
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:116
 msgid "Authenticator app"
 msgstr "Authenticator-App"
 
@@ -912,15 +916,15 @@ msgstr "Verfügbar"
 #: src/components/provider-setup/provider-picker.tsx:86
 #: src/routes/_dashboard-layout/(user-view)/(content-manager)/mobile-cms/-components/preview/phone-preview.tsx:150
 #: src/routes/_dashboard-layout/(user-view)/(front-office)/reservations/$reservationId.tsx:56
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:274
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:264
 #: src/routes/_dashboard-layout/(user-view)/rooms/-components/import-rooms/preview-step.tsx:163
 msgid "Back"
 msgstr "Zurück"
 
 #: src/routes/_auth-layout/auth/accept-invitation.tsx:93
 #: src/routes/_auth-layout/auth/accept-invitation.tsx:289
-#: src/routes/_auth-layout/auth/forgot-password.tsx:58
-#: src/routes/_auth-layout/auth/forgot-password.tsx:161
+#: src/routes/_auth-layout/auth/forgot-password.tsx:57
+#: src/routes/_auth-layout/auth/forgot-password.tsx:160
 #: src/routes/_auth-layout/auth/reset-password.tsx:83
 #: src/routes/_auth-layout/auth/reset-password.tsx:218
 #: src/routes/_auth-layout/auth/sign-up.tsx:95
@@ -929,7 +933,7 @@ msgstr "Zurück"
 msgid "Back to login"
 msgstr "Zurück zur Anmeldung"
 
-#: src/routes/_auth-layout/auth/login.tsx:467
+#: src/routes/_auth-layout/auth/login.tsx:470
 msgid "Back to sign in"
 msgstr "Zurück zur Anmeldung"
 
@@ -987,7 +991,7 @@ msgstr "Per E-Mail, zu den unten festgelegten Zeitpunkten."
 msgid "Can't reach the server. Check your connection and try again."
 msgstr "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:387
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:380
 msgid "Can't scan the code? Enter the key manually"
 msgstr "Code lässt sich nicht scannen? Schlüssel manuell eingeben"
 
@@ -1019,8 +1023,8 @@ msgstr "Code lässt sich nicht scannen? Schlüssel manuell eingeben"
 #: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-cropper-dialog.tsx:134
 #: src/routes/_dashboard-layout/(user-view)/profile/-components/profile-section.tsx:126
 #: src/routes/_dashboard-layout/(user-view)/profile/-components/profile-section.tsx:192
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/reauth-dialog.tsx:140
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:256
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/reauth-dialog.tsx:139
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:245
 #: src/routes/_dashboard-layout/(user-view)/rooms/-components/import-rooms/upload-step.tsx:163
 #: src/routes/_dashboard-layout/(user-view)/rooms/-components/room-form-drawer.tsx:308
 #: src/routes/_dashboard-layout/(user-view)/rooms/-components/rooms-table/delete-dialog.tsx:104
@@ -1035,11 +1039,11 @@ msgstr "Code lässt sich nicht scannen? Schlüssel manuell eingeben"
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:333
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:326
 msgid "Cancel setup"
 msgstr "Einrichtung abbrechen"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:312
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:305
 msgid "Cancel setup?"
 msgstr "Einrichtung abbrechen?"
 
@@ -1114,7 +1118,7 @@ msgstr "Kategoriename"
 #~ msgid "CH +41"
 #~ msgstr "CH +41"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:250
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:232
 msgid "Change"
 msgstr "Ändern"
 
@@ -1126,7 +1130,7 @@ msgstr "Ändern"
 #~ msgid "Change language"
 #~ msgstr "Sprache ändern"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:174
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:161
 msgid "Change profile picture"
 msgstr "Profilbild ändern"
 
@@ -1327,7 +1331,7 @@ msgstr ""
 #: src/components/provider-setup/test-connection-dialog.tsx:296
 #: src/components/ui/drawer.tsx:56
 #: src/components/ui/sheet.tsx:107
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:213
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:214
 #: src/routes/_dashboard-layout/(user-view)/(content-manager)/mobile-cms/-components/node-editor-dialogs.tsx:79
 msgid "Close"
 msgstr "Schließen"
@@ -1399,7 +1403,7 @@ msgid "Confirm your new password"
 msgstr "Bestätigen Sie Ihr neues Passwort"
 
 #: src/routes/_auth-layout/auth/accept-invitation.tsx:249
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/reauth-dialog.tsx:112
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/reauth-dialog.tsx:111
 msgid "Confirm your password"
 msgstr "Bestätigen Sie Ihr Passwort"
 
@@ -1470,7 +1474,7 @@ msgstr "Inhalt der Hotel-App. Gespeicherte Änderungen sind sofort live."
 #~ msgid "Content of the mobile app for {propertyName}. Saved changes are live at once."
 #~ msgstr "Inhalt der mobilen App für {propertyName}. Gespeicherte Änderungen sind sofort live."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/reauth-dialog.tsx:150
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/reauth-dialog.tsx:149
 msgid "Continue"
 msgstr "Weiter"
 
@@ -1521,7 +1525,7 @@ msgstr "Reservierungsnummer kopieren"
 msgid "Copy serial number"
 msgstr "Seriennummer kopieren"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:397
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:390
 msgid "Copy setup key"
 msgstr "Einrichtungsschlüssel kopieren"
 
@@ -1540,9 +1544,9 @@ msgstr ""
 msgid "Could not reach the API — request timed out after 5000 ms."
 msgstr "Die API ist nicht erreichbar – Zeitüberschreitung nach 5000 ms."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:82
-msgid "Couldn't generate new recovery codes"
-msgstr "Neue Wiederherstellungscodes konnten nicht erzeugt werden"
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:80
+#~ msgid "Couldn't generate new recovery codes"
+#~ msgstr "Neue Wiederherstellungscodes konnten nicht erzeugt werden"
 
 #: src/routes/_dashboard-layout/(user-view)/products/-components/product-categories-tree.tsx:123
 msgid "Couldn't load categories"
@@ -1592,7 +1596,7 @@ msgstr "Die Check-in-Einstellungen konnten nicht geladen werden"
 msgid "Couldn't load the content"
 msgstr "Der Inhalt konnte nicht geladen werden"
 
-#: src/components/route-state.tsx:72
+#: src/components/route-state.tsx:77
 msgid "Couldn't load this page"
 msgstr "Diese Seite konnte nicht geladen werden"
 
@@ -1604,13 +1608,17 @@ msgstr "Benutzer konnten nicht geladen werden"
 msgid "Couldn't refresh"
 msgstr "Aktualisierung fehlgeschlagen"
 
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:258
+msgid "Couldn't remove the photo."
+msgstr "Das Foto konnte nicht entfernt werden."
+
 #: src/routes/_dashboard-layout/(user-view)/profile/-components/personal-section.tsx:255
 msgid "Couldn't send the email. Try again."
 msgstr "E-Mail konnte nicht gesendet werden. Bitte erneut versuchen."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:91
-msgid "Couldn't start setup"
-msgstr "Einrichtung konnte nicht gestartet werden"
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:86
+#~ msgid "Couldn't start setup"
+#~ msgstr "Einrichtung konnte nicht gestartet werden"
 
 #: src/routes/_dashboard-layout/(user-view)/(content-manager)/events/-components/event-form.tsx:546
 #: src/routes/_dashboard-layout/(user-view)/payment-provider/-components/adyen-form/adyen-recipient-section.tsx:136
@@ -1722,7 +1730,7 @@ msgid "Culture"
 msgstr "Kultur"
 
 #: src/components/provider-setup/provider-picker.tsx:69
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:168
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:169
 msgid "Current"
 msgstr "Aktuell"
 
@@ -1817,7 +1825,7 @@ msgstr "Online-Check-in deaktivieren?"
 #: src/routes/_dashboard-layout/(user-view)/products/-components/delete-product-dialog.tsx:58
 #: src/routes/_dashboard-layout/(user-view)/rooms/-components/rooms-table/delete-dialog.tsx:69
 #: src/routes/_dashboard-layout/(user-view)/users/-components/delete-dialog.tsx:76
-#: src/routes/_dashboard-layout/(user-view)/users/-components/row-actions.tsx:70
+#: src/routes/_dashboard-layout/(user-view)/users/-components/row-actions.tsx:72
 #: src/routes/_dashboard-layout/admin/properties/-components/delete-property-dialog.tsx:77
 #: src/routes/_dashboard-layout/admin/properties/-components/delete-worklog-dialog.tsx:81
 #: src/routes/_dashboard-layout/admin/properties/-components/worklog-card.tsx:167
@@ -1949,7 +1957,7 @@ msgstr "Geräte"
 msgid "Digits only (max 12)"
 msgstr ""
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:107
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:100
 msgid "Disabled"
 msgstr "Deaktiviert"
 
@@ -1986,8 +1994,8 @@ msgstr "Doe"
 msgid "Don’t save"
 msgstr "Nicht speichern"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:274
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:299
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:267
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:291
 msgid "Done"
 msgstr "Erledigt"
 
@@ -2041,7 +2049,7 @@ msgstr "Vorlage herunterladen"
 msgid "Download XLSX template"
 msgstr "XLSX-Vorlage herunterladen"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:238
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:220
 msgid "Drag an image here or upload one."
 msgstr "Bild hierher ziehen oder hochladen."
 
@@ -2084,7 +2092,7 @@ msgstr "z. B. Standard, Suite"
 msgid "Each code can be used once."
 msgstr "Jeder Code lässt sich einmal verwenden."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:166
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:159
 msgid "Each code works once"
 msgstr ""
 
@@ -2167,7 +2175,7 @@ msgstr "Bearbeiten Sie die Buchung, ihre Gäste und deren Check-in."
 msgid "Edit the event’s details, date and place."
 msgstr "Bearbeiten Sie Details, Datum und Ort der Veranstaltung."
 
-#: src/routes/_dashboard-layout/(user-view)/users/-components/row-actions.tsx:50
+#: src/routes/_dashboard-layout/(user-view)/users/-components/row-actions.tsx:52
 #: src/routes/_dashboard-layout/(user-view)/users/-components/user-form-drawer.tsx:84
 msgid "Edit user"
 msgstr "Benutzer bearbeiten"
@@ -2196,7 +2204,7 @@ msgstr "Bearbeitet {editedAt} von {editorName}"
 msgid "Editor"
 msgstr "Editor"
 
-#: src/routes/_auth-layout/auth/forgot-password.tsx:122
+#: src/routes/_auth-layout/auth/forgot-password.tsx:121
 #: src/routes/_auth-layout/auth/login.tsx:199
 #: src/routes/_auth-layout/auth/sign-up.tsx:223
 #: src/routes/_dashboard-layout/(user-view)/(front-office)/reservations/-components/guest-dialog.tsx:185
@@ -2235,11 +2243,11 @@ msgstr "E-Mail verifiziert!"
 #~ msgid "Enable now"
 #~ msgstr "Jetzt aktivieren"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:233
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:226
 msgid "Enable two-factor authentication"
 msgstr "Zwei-Faktor-Authentifizierung aktivieren"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:107
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:100
 msgid "Enabled"
 msgstr "Aktiviert"
 
@@ -2291,11 +2299,11 @@ msgstr "Vorname eingeben"
 msgid "Enter last name"
 msgstr "Nachname eingeben"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:103
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:105
 msgid "Enter one of your unused recovery codes"
 msgstr ""
 
-#: src/routes/_auth-layout/auth/login.tsx:391
+#: src/routes/_auth-layout/auth/login.tsx:394
 msgid "Enter one of your unused recovery codes."
 msgstr "Geben Sie einen Ihrer unbenutzten Wiederherstellungscodes ein."
 
@@ -2325,7 +2333,7 @@ msgstr "Objektname eingeben"
 #~ msgid "Enter room type (e.g., Standard, Suite)"
 #~ msgstr "Zimmertyp eingeben (z.B. Standard, Suite)"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:186
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:175
 msgid "Enter the 6-digit code"
 msgstr "Geben Sie den 6-stelligen Code ein"
 
@@ -2333,7 +2341,7 @@ msgstr "Geben Sie den 6-stelligen Code ein"
 msgid "Enter the 6-digit code from your authenticator app"
 msgstr "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein"
 
-#: src/routes/_auth-layout/auth/login.tsx:393
+#: src/routes/_auth-layout/auth/login.tsx:396
 msgid "Enter the 6-digit code from your authenticator app."
 msgstr "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein."
 
@@ -2341,7 +2349,7 @@ msgstr "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein."
 msgid "Enter the booking, then add its guests."
 msgstr "Erfassen Sie die Buchung und fügen Sie dann ihre Gäste hinzu."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:105
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:107
 msgid "Enter the current code from your authenticator app"
 msgstr ""
 
@@ -2361,12 +2369,12 @@ msgstr ""
 #~ msgid "Enter your credentials to access the dashboard"
 #~ msgstr "Geben Sie Ihre Anmeldedaten ein, um auf das Dashboard zuzugreifen"
 
-#: src/routes/_auth-layout/auth/forgot-password.tsx:128
+#: src/routes/_auth-layout/auth/forgot-password.tsx:127
 #: src/routes/_auth-layout/auth/sign-up.tsx:229
 msgid "Enter your email"
 msgstr "E-Mail-Adresse eingeben"
 
-#: src/routes/_auth-layout/auth/forgot-password.tsx:104
+#: src/routes/_auth-layout/auth/forgot-password.tsx:103
 msgid "Enter your email address and we'll send you a link to reset your password."
 msgstr "Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link zum Zurücksetzen Ihres Passworts."
 
@@ -2677,8 +2685,12 @@ msgstr "Eintrag konnte nicht verschoben werden"
 #~ msgstr "Properties konnten nicht neu geladen werden"
 
 #: src/routes/_dashboard-layout/(user-view)/users/-components/row-actions.tsx:38
-msgid "Failed to resend invitation"
-msgstr "Einladung konnte nicht erneut gesendet werden"
+#~ msgid "Failed to resend invitation"
+#~ msgstr "Einladung konnte nicht erneut gesendet werden"
+
+#: src/routes/_dashboard-layout/(user-view)/users/-components/row-actions.tsx:40
+msgid "Failed to resend the activation email"
+msgstr "Die Aktivierungs-E-Mail konnte nicht erneut gesendet werden"
 
 #: src/routes/_auth-layout/auth/login.tsx:115
 #: src/routes/_auth-layout/auth/sign-up.tsx:58
@@ -2712,7 +2724,7 @@ msgstr "Event konnte nicht gespeichert werden"
 msgid "Failed to send invitation"
 msgstr "Einladung konnte nicht gesendet werden"
 
-#: src/routes/_auth-layout/auth/forgot-password.tsx:82
+#: src/routes/_auth-layout/auth/forgot-password.tsx:81
 msgid "Failed to send password reset email. Please try again."
 msgstr "E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
 
@@ -2720,7 +2732,7 @@ msgstr "E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden. Bit
 #~ msgstr "SMS konnte nicht gesendet werden"
 
 #. placeholder {0}: property.name
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:72
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:73
 msgid "Failed to switch to {0}"
 msgstr "Wechsel zu {0} fehlgeschlagen"
 
@@ -2818,7 +2830,7 @@ msgstr "Schlusszahlung"
 msgid "Find bookings, follow their check-in and open one to edit."
 msgstr "Buchungen finden, ihren Check-in verfolgen und zum Bearbeiten öffnen."
 
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:379
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:385
 msgid "First {loaded} of {total} properties"
 msgstr "Erste {loaded} von {total} Unterkünften"
 
@@ -2867,8 +2879,8 @@ msgstr "Etage {0}"
 msgid "Food & drink"
 msgstr "Essen & Trinken"
 
-#: src/routes/_auth-layout/auth/forgot-password.tsx:67
-#: src/routes/_auth-layout/auth/forgot-password.tsx:101
+#: src/routes/_auth-layout/auth/forgot-password.tsx:66
+#: src/routes/_auth-layout/auth/forgot-password.tsx:100
 msgid "Forgot Password"
 msgstr "Passwort vergessen?"
 
@@ -2914,7 +2926,7 @@ msgstr "Allgemein"
 #~ msgid "Germany"
 #~ msgstr "Deutschland"
 
-#: src/components/route-state.tsx:97
+#: src/components/route-state.tsx:102
 msgid "Go back"
 msgstr "Zurück"
 
@@ -2946,7 +2958,7 @@ msgstr "Zum übergeordneten Eintrag"
 msgid "Go to previous page"
 msgstr "Zur vorherigen Seite"
 
-#: src/components/route-state.tsx:100
+#: src/components/route-state.tsx:105
 msgid "Go to Start"
 msgstr "Zur Startseite"
 
@@ -3044,7 +3056,7 @@ msgstr "Überschrift {headingLevel}"
 msgid "Heading {level}"
 msgstr "Überschrift {level}"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:110
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:96
 msgid "HEIC photos from iPhone aren't supported. Choose a JPG or PNG, or take a new photo."
 msgstr "HEIC-Fotos vom iPhone werden nicht unterstützt. Wählen Sie ein JPG oder PNG oder machen Sie ein neues Foto."
 
@@ -3231,15 +3243,15 @@ msgstr "Wie viele Personen anreisen, nach Altersgruppe, und wer sie sind. Der Ha
 msgid "How you appear across the back-office."
 msgstr "So erscheinen Sie im Back-Office."
 
-#: src/routes/_auth-layout/auth/login.tsx:463
+#: src/routes/_auth-layout/auth/login.tsx:466
 msgid "I don't have my phone"
 msgstr "Ich habe mein Telefon nicht"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:152
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:154
 msgid "I don't have my phone — use a recovery code"
 msgstr "Ich habe mein Telefon nicht — Wiederherstellungscode verwenden"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:245
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:234
 msgid "I've saved my recovery codes in a safe place"
 msgstr "Ich habe meine Wiederherstellungscodes sicher gespeichert"
 
@@ -3329,8 +3341,8 @@ msgid "Invalid link"
 msgstr "Ungültiger Link"
 
 #: src/routes/_dashboard-layout/(user-view)/users/-components/row-actions.tsx:34
-msgid "Invitation resent successfully"
-msgstr "Einladung erfolgreich erneut gesendet"
+#~ msgid "Invitation resent successfully"
+#~ msgstr "Einladung erfolgreich erneut gesendet"
 
 #: src/routes/_dashboard-layout/(user-view)/users/-components/invite-user-modal.tsx:91
 msgid "Invitation sent successfully"
@@ -3394,7 +3406,7 @@ msgstr "JPG, PNG oder WebP bis 2 MB. Zum Sortieren ziehen."
 msgid "Keep editing"
 msgstr "Weiter bearbeiten"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:163
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:166
 msgid "Keep it on"
 msgstr "Aktiviert lassen"
 
@@ -3402,7 +3414,7 @@ msgstr "Aktiviert lassen"
 msgid "Keep my changes"
 msgstr "Meine Änderungen behalten"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:323
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:316
 msgid "Keep setting up"
 msgstr "Einrichtung fortsetzen"
 
@@ -3499,7 +3511,7 @@ msgstr "Zuletzt aktualisiert: {date}"
 #~ msgstr ""
 
 #. placeholder {0}: dayjs(status.last_used_at).fromNow()
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:134
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:127
 msgid "Last used {0}"
 msgstr "Zuletzt verwendet {0}"
 
@@ -3603,7 +3615,7 @@ msgstr "Standort"
 #: src/routes/_auth-layout/auth/login.tsx:67
 #: src/routes/_auth-layout/auth/login.tsx:143
 #: src/routes/_auth-layout/auth/login.tsx:301
-#: src/routes/_auth-layout/auth/login.tsx:325
+#: src/routes/_auth-layout/auth/login.tsx:328
 msgid "Log in"
 msgstr "Anmelden"
 
@@ -4004,7 +4016,7 @@ msgid "New type"
 msgstr "Neuer Typ"
 
 #: src/components/ui/pagination.tsx:104
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:263
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:252
 #: src/routes/_dashboard-layout/(user-view)/rooms/-components/import-rooms/preview-rows.tsx:225
 msgid "Next"
 msgstr "Weiter"
@@ -4192,8 +4204,8 @@ msgstr "Keine Produkte in dieser Kategorie"
 #~ msgid "No products in this category. Add products to this category by clicking the button below."
 #~ msgstr "Keine Produkte in dieser Kategorie. Fügen Sie Produkte zu dieser Kategorie hinzu, indem Sie unten auf die Schaltfläche klicken."
 
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:135
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:234
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:136
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:235
 msgid "No properties found"
 msgstr "Keine Properties gefunden"
 
@@ -4426,7 +4438,7 @@ msgstr "Es können nur .csv- und .xlsx-Dateien importiert werden."
 #~ msgid "Only if they haven’t checked in yet."
 #~ msgstr "Nur, wenn sie noch nicht eingecheckt haben."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:112
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:98
 msgid "Only images are allowed."
 msgstr "Es sind nur Bilder erlaubt."
 
@@ -4435,7 +4447,7 @@ msgstr "Es sind nur Bilder erlaubt."
 msgid "Only JPG, PNG and WebP images"
 msgstr "Nur JPG-, PNG- und WebP-Bilder"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:124
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:110
 msgid "Only the first image was used"
 msgstr "Es wurde nur das erste Bild verwendet"
 
@@ -4457,7 +4469,7 @@ msgstr "Nur unübersetzte"
 msgid "Open image {0}"
 msgstr "Bild {0} öffnen"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:421
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:414
 msgid "Open in my authenticator app"
 msgstr "In meiner Authenticator-App öffnen"
 
@@ -4466,7 +4478,7 @@ msgstr "In meiner Authenticator-App öffnen"
 msgid "Open menu"
 msgstr "Menü öffnen"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:199
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:188
 msgid "Open your authenticator app and scan the code below."
 msgstr "Öffnen Sie Ihre Authenticator-App und scannen Sie den Code unten."
 
@@ -4552,7 +4564,7 @@ msgstr "Seite {0} von {1}"
 msgid "Page background"
 msgstr "Seitenhintergrund"
 
-#: src/components/route-state.tsx:91
+#: src/components/route-state.tsx:96
 msgid "Page not found"
 msgstr "Seite nicht gefunden"
 
@@ -4581,7 +4593,7 @@ msgstr "Party"
 #: src/routes/_dashboard-layout/(user-view)/door-locks/-components/salto-form.tsx:221
 #: src/routes/_dashboard-layout/(user-view)/profile.tsx:141
 #: src/routes/_dashboard-layout/(user-view)/profile/-components/password-section.tsx:132
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/reauth-dialog.tsx:124
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/reauth-dialog.tsx:123
 msgid "Password"
 msgstr "Passwort"
 
@@ -4615,7 +4627,7 @@ msgstr "Passwort ist erforderlich"
 msgid "Password requirements"
 msgstr "Passwortanforderungen"
 
-#: src/routes/_auth-layout/auth/forgot-password.tsx:79
+#: src/routes/_auth-layout/auth/forgot-password.tsx:78
 msgid "Password reset email sent successfully!"
 msgstr "E-Mail zum Zurücksetzen des Passworts erfolgreich gesendet!"
 
@@ -4725,11 +4737,11 @@ msgstr "Persönliche Daten"
 #~ msgid "Phone number"
 #~ msgstr "Telefonnummer"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:82
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:70
 msgid "Photo removed"
 msgstr "Foto entfernt"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:82
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:70
 msgid "Photo updated"
 msgstr "Foto aktualisiert"
 
@@ -4769,7 +4781,7 @@ msgstr "Planen Sie Angebote für Gäste und zeigen Sie sie in der Gäste-App."
 msgid "Plan what is on for guests: concerts, tastings, tours."
 msgstr "Planen Sie, was Gäste erwartet: Konzerte, Verkostungen, Touren."
 
-#: src/routes/_auth-layout/auth/forgot-password.tsx:49
+#: src/routes/_auth-layout/auth/forgot-password.tsx:48
 msgid "Please check your inbox and follow the instructions to reset your password."
 msgstr "Bitte überprüfen Sie Ihren Posteingang und folgen Sie den Anweisungen, um Ihr Passwort zurückzusetzen."
 
@@ -5007,7 +5019,7 @@ msgstr "Profil"
 #~ msgid "Profile password"
 #~ msgstr ""
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:235
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:217
 msgid "Profile picture"
 msgstr "Profilbild"
 
@@ -5093,7 +5105,7 @@ msgstr "Unterkunft nicht gefunden – bitte die ID prüfen."
 msgid "Property updated successfully"
 msgstr "Unterkunft erfolgreich aktualisiert"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:214
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:207
 msgid "Protect your account with a second step"
 msgstr "Schützen Sie Ihr Konto mit einem zweiten Schritt"
 
@@ -5131,7 +5143,7 @@ msgstr "PWA-Domain"
 msgid "PWA domain is required"
 msgstr "PWA-Domain ist erforderlich"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:374
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:367
 msgid "QR code for setting up two-factor authentication"
 msgstr "QR-Code zur Einrichtung der Zwei-Faktor-Authentifizierung"
 
@@ -5180,13 +5192,13 @@ msgstr "Seit Kurzem offline"
 msgid "Reception"
 msgstr "Rezeption"
 
-#: src/routes/_auth-layout/auth/login.tsx:419
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:123
+#: src/routes/_auth-layout/auth/login.tsx:422
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:125
 msgid "Recovery code"
 msgstr "Wiederherstellungscode"
 
 #: src/routes/_dashboard-layout/(user-view)/profile/-components/recovery-codes.tsx:25
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:151
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:144
 msgid "Recovery codes"
 msgstr "Wiederherstellungscodes"
 
@@ -5219,7 +5231,7 @@ msgstr "Aktualisieren"
 msgid "Refresh preview"
 msgstr "Vorschau aktualisieren"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:189
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:182
 msgid "Regenerate"
 msgstr "Neu erzeugen"
 
@@ -5260,7 +5272,7 @@ msgid "Reminders go only to guests who haven’t checked in yet."
 msgstr "Erinnerungen gehen nur an Gäste, die noch nicht eingecheckt haben."
 
 #: src/components/ui/rich-text-editor.tsx:275
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:261
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:243
 msgid "Remove"
 msgstr "Entfernen"
 
@@ -5350,9 +5362,13 @@ msgstr "erforderlich"
 msgid "Resend"
 msgstr "Erneut senden"
 
+#: src/routes/_dashboard-layout/(user-view)/users/-components/row-actions.tsx:62
+msgid "Resend activation email"
+msgstr "Aktivierungs-E-Mail erneut senden"
+
 #: src/routes/_dashboard-layout/(user-view)/users/-components/row-actions.tsx:60
-msgid "Resend invitation"
-msgstr "Einladung erneut senden"
+#~ msgid "Resend invitation"
+#~ msgstr "Einladung erneut senden"
 
 #: src/routes/_auth-layout/auth/login.tsx:187
 #: src/routes/_auth-layout/auth/sign-up.tsx:92
@@ -5444,7 +5460,7 @@ msgstr "Reservierungen, Zimmer und Gäste – Ihr Front Office an einem Ort."
 msgid "Reset"
 msgstr "Zurücksetzen"
 
-#: src/routes/_auth-layout/auth/forgot-password.tsx:40
+#: src/routes/_auth-layout/auth/forgot-password.tsx:39
 msgid "Reset link sent"
 msgstr "Reset-Link gesendet"
 
@@ -5458,7 +5474,7 @@ msgid "Reset Password"
 msgstr "Passwort zurücksetzen"
 
 #: src/components/image-field.tsx:236
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:284
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:270
 msgid "Retry"
 msgstr "Erneut versuchen"
 
@@ -5676,7 +5692,7 @@ msgstr "Foto speichern"
 #~ msgid "Save Roles"
 #~ msgstr "Rollen speichern"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:207
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:196
 msgid "Save your recovery codes. You'll need them if you lose your phone, and each one works only once."
 msgstr "Speichern Sie Ihre Wiederherstellungscodes. Sie brauchen sie, falls Sie Ihr Telefon verlieren — jeder Code funktioniert nur einmal."
 
@@ -5709,7 +5725,7 @@ msgstr "Änderungen werden gespeichert…"
 msgid "Saving…"
 msgstr "Wird gespeichert…"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:185
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:174
 msgid "Scan this QR code"
 msgstr "Diesen QR-Code scannen"
 
@@ -5787,8 +5803,8 @@ msgstr "Produkte durchsuchen"
 msgid "Search properties"
 msgstr "Unterkünfte suchen"
 
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:125
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:221
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:126
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:222
 msgid "Search property"
 msgstr "Nach Property-Namen suchen"
 
@@ -5887,8 +5903,8 @@ msgstr "Land auswählen"
 #~ msgid "Select one or more roles to assign."
 #~ msgstr "Wählen Sie eine oder mehrere Rollen aus."
 
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:83
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:100
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:84
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:101
 msgid "Select property"
 msgstr "Objekt auswählen"
 
@@ -5948,7 +5964,7 @@ msgstr "Rechnung über PMS senden"
 #~ msgid "Send message to the guest via email, SMS or WhatsApp to complete the check-in process"
 #~ msgstr "Senden Sie dem Gast eine Nachricht per E-Mail, SMS oder WhatsApp, um den Check-in-Prozess abzuschließen"
 
-#: src/routes/_auth-layout/auth/forgot-password.tsx:156
+#: src/routes/_auth-layout/auth/forgot-password.tsx:155
 msgid "Send reset link"
 msgstr "Reset-Link senden"
 
@@ -5990,7 +6006,7 @@ msgstr "Einstellungen"
 #~ msgid "Setup"
 #~ msgstr "Einrichtung"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:398
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:391
 msgid "Setup key copied"
 msgstr ""
 
@@ -6166,7 +6182,7 @@ msgstr "Etwas Unerwartetes ist passiert. Versuchen Sie es erneut."
 msgid "Something went wrong"
 msgstr "Etwas ist schiefgelaufen"
 
-#: src/components/route-state.tsx:93
+#: src/components/route-state.tsx:98
 msgid "Sorry, we couldn't find the page you're looking for."
 msgstr "Entschuldigung, wir konnten die gesuchte Seite nicht finden."
 
@@ -6247,7 +6263,7 @@ msgstr "Aufenthalt"
 
 #. placeholder {0}: index + 1
 #. placeholder {1}: STEP_ORDER.length
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:347
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:340
 msgid "Step {0} of {1}"
 msgstr "Schritt {0} von {1}"
 
@@ -6316,7 +6332,7 @@ msgstr "Zusammenfassung"
 #~ msgid "Supported formats: JPG, PNG, GIF (max 5MB)"
 #~ msgstr "Unterstützte Formate: JPG, PNG, GIF (max. 5MB)"
 
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:207
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:208
 msgid "Switch property"
 msgstr "Objekt wechseln"
 
@@ -6339,7 +6355,7 @@ msgstr "Ansicht wechseln"
 #~ msgstr "Gewechselt zu \"{propertyName}\""
 
 #. placeholder {0}: property.name
-#: src/routes/_dashboard-layout/-components/property-selector.tsx:70
+#: src/routes/_dashboard-layout/-components/property-selector.tsx:71
 msgid "Switched to {0}"
 msgstr "Gewechselt zu {0}"
 
@@ -6422,25 +6438,24 @@ msgstr "Text"
 msgid "Text style"
 msgstr "Textstil"
 
-#: src/routes/_auth-layout/auth/login.tsx:369
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:144
+#: src/routes/_auth-layout/auth/login.tsx:372
 msgid "That code isn't valid. Check your app and try again."
 msgstr "Dieser Code ist ungültig. Prüfen Sie Ihre App und versuchen Sie es erneut."
 
 #: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:57
-msgid "That code isn't valid. Try again."
-msgstr "Dieser Code ist ungültig. Bitte erneut versuchen."
+#~ msgid "That code isn't valid. Try again."
+#~ msgstr "Dieser Code ist ungültig. Bitte erneut versuchen."
 
 #. placeholder {0}: formatBytes(file.size)
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:98
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:84
 msgid "That file is {0}. Please choose one under 20 MB."
 msgstr "Diese Datei ist {0} groß. Bitte wählen Sie eine unter 20 MB."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:113
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:99
 msgid "That image couldn't be opened. Try a different one."
 msgstr "Dieses Bild konnte nicht geöffnet werden. Versuchen Sie ein anderes."
 
-#: src/routes/_auth-layout/auth/login.tsx:362
+#: src/routes/_auth-layout/auth/login.tsx:365
 msgid "That sign-in attempt expired. Please start again."
 msgstr "Dieser Anmeldeversuch ist abgelaufen. Bitte beginnen Sie erneut."
 
@@ -6800,7 +6815,7 @@ msgstr "Der Eintrag von <0>{authorName}</0> wird dauerhaft gelöscht. Diese Akti
 msgid "Time"
 msgstr "Zeit"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:402
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:395
 msgid "Time-based (TOTP) · 6 digits · 30 seconds"
 msgstr "Zeitbasiert (TOTP) · 6 Ziffern · 30 Sekunden"
 
@@ -6895,7 +6910,7 @@ msgstr "Token ist erforderlich"
 msgid "Too many attempts. Please try again later."
 msgstr "Zu viele Versuche. Bitte versuchen Sie es später erneut."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:458
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:451
 msgid "Too many attempts. Try again in {cooldown} seconds."
 msgstr "Zu viele Versuche. Erneut versuchen in {cooldown} Sekunden."
 
@@ -6937,15 +6952,15 @@ msgstr "Erneut versuchen"
 msgid "Try demo access"
 msgstr "Demo-Zugang ausprobieren"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:174
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:177
 msgid "Turn off"
 msgstr "Deaktivieren"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:202
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:195
 msgid "Turn off two-factor authentication"
 msgstr "Zwei-Faktor-Authentifizierung deaktivieren"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:79
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:81
 msgid "Turn off two-factor authentication?"
 msgstr "Zwei-Faktor-Authentifizierung deaktivieren?"
 
@@ -6969,7 +6984,7 @@ msgstr "TV-Gästemappe"
 msgid "Two-factor auth"
 msgstr "Zwei-Faktor-Auth."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:90
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:83
 msgid "Two-factor authentication"
 msgstr "Zwei-Faktor-Authentifizierung"
 
@@ -6977,11 +6992,11 @@ msgstr "Zwei-Faktor-Authentifizierung"
 #~ msgid "Two-Factor Authentication"
 #~ msgstr "Zwei-Faktor-Authentifizierung"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:51
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:50
 msgid "Two-factor authentication disabled"
 msgstr "Zwei-Faktor-Authentifizierung deaktiviert"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:165
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:139
 msgid "Two-factor authentication enabled"
 msgstr "Zwei-Faktor-Authentifizierung aktiviert"
 
@@ -6999,7 +7014,7 @@ msgstr "Zwei-Faktor-Authentifizierung aktiviert"
 #~ msgid "Two-factor authentication is not yet implemented"
 #~ msgstr "Zwei-Faktor-Authentifizierung ist noch nicht implementiert"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:193
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:182
 msgid "Two-factor authentication is on"
 msgstr "Zwei-Faktor-Authentifizierung ist aktiv"
 
@@ -7022,11 +7037,11 @@ msgstr "Zwei-Faktor-Authentifizierung ist aktiv"
 #~ msgid "Two-factor authentication setup is not yet implemented"
 #~ msgstr "Einrichtung der Zwei-Faktor-Authentifizierung ist noch nicht implementiert"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:315
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:308
 msgid "Two-factor authentication won't be enabled and your account will keep using just a password."
 msgstr "Die Zwei-Faktor-Authentifizierung wird nicht aktiviert und Ihr Konto bleibt nur mit einem Passwort geschützt."
 
-#: src/routes/_auth-layout/auth/login.tsx:387
+#: src/routes/_auth-layout/auth/login.tsx:390
 msgid "Two-step verification"
 msgstr "Bestätigung in zwei Schritten"
 
@@ -7080,7 +7095,7 @@ msgstr "Unterstrichen"
 
 #: src/components/ui/rich-text-editor.tsx:357
 #: src/components/ui/rich-text-editor.tsx:358
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:85
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:72
 msgid "Undo"
 msgstr "Rückgängig"
 
@@ -7162,7 +7177,7 @@ msgstr "Reservierung aktualisieren"
 msgid "Updated"
 msgstr "Aktualisiert"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:250
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:232
 msgid "Upload"
 msgstr "Hochladen"
 
@@ -7174,7 +7189,7 @@ msgstr "Hochladen"
 #~ msgid "Upload an image or pick another background"
 #~ msgstr "Laden Sie ein Bild hoch oder wählen Sie einen anderen Hintergrund"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:275
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/avatar-field.tsx:260
 msgid "Upload failed."
 msgstr "Upload fehlgeschlagen."
 
@@ -7207,8 +7222,8 @@ msgstr "URL für diese Sprache"
 msgid "Use “Add product” above to add the first one."
 msgstr "Füge über „Produkt hinzufügen“ oben das erste hinzu."
 
-#: src/routes/_auth-layout/auth/login.tsx:461
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:150
+#: src/routes/_auth-layout/auth/login.tsx:464
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:152
 msgid "Use a code from my app instead"
 msgstr "Stattdessen Code aus meiner App verwenden"
 
@@ -7309,8 +7324,8 @@ msgstr "Verifizierung fehlgeschlagen"
 #~ msgid "Verified"
 #~ msgstr "Bestätigt"
 
-#: src/routes/_auth-layout/auth/login.tsx:446
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:288
+#: src/routes/_auth-layout/auth/login.tsx:449
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:280
 msgid "Verify"
 msgstr "Bestätigen"
 
@@ -7347,7 +7362,7 @@ msgstr "Sichtbar – klicken zum Ausblenden"
 msgid "Visible to guests"
 msgstr "Für Gäste sichtbar"
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:286
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:278
 msgid "Wait {cooldown}s"
 msgstr "Warten {cooldown}s"
 
@@ -7372,7 +7387,7 @@ msgstr "Wir haben eine Bestätigungs-E-Mail an <0>{email}</0> gesendet. Klicken 
 #~ msgid "We've sent password reset instructions to {email}"
 #~ msgstr "Wir haben Anweisungen zum Zurücksetzen Ihres Passworts an {email} gesendet."
 
-#: src/routes/_auth-layout/auth/forgot-password.tsx:43
+#: src/routes/_auth-layout/auth/forgot-password.tsx:42
 msgid "We've sent password reset instructions to <0>{email}</0>"
 msgstr "Wir haben Anweisungen zum Zurücksetzen des Passworts an <0>{email}</0> gesendet"
 
@@ -7529,7 +7544,7 @@ msgstr "Den Link können Sie manuell aus einer Reservierung senden."
 msgid "You have unsaved changes on this page. If you leave now they'll be lost."
 msgstr "Auf dieser Seite gibt es nicht gespeicherte Änderungen. Wenn Sie jetzt gehen, gehen sie verloren."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:170
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:163
 msgid "You haven't saved any recovery codes yet."
 msgstr "Sie haben noch keine Wiederherstellungscodes gespeichert."
 
@@ -7545,7 +7560,7 @@ msgstr "Sie sind offline"
 msgid "You're offline. Your changes are kept here and can be saved once you're back online."
 msgstr "Sie sind offline. Ihre Änderungen bleiben hier erhalten und können gespeichert werden, sobald Sie wieder online sind."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/reauth-dialog.tsx:115
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/reauth-dialog.tsx:114
 msgid "You've been signed in for a while. Confirm your password to change security settings."
 msgstr "Sie sind schon eine Weile angemeldet. Bestätigen Sie Ihr Passwort, um Sicherheitseinstellungen zu ändern."
 
@@ -7561,11 +7576,11 @@ msgstr "Ihr Konto wurde aktiviert. Sie können sich jetzt mit Ihrem Passwort anm
 msgid "Your account uses two-factor authentication, so changing the password needs a code too."
 msgstr "Ihr Konto verwendet Zwei-Faktor-Authentifizierung, daher ist für die Passwortänderung auch ein Code erforderlich."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:82
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:84
 msgid "Your account will be protected by your password alone. Anyone who learns it will be able to sign in."
 msgstr "Ihr Konto ist dann nur noch durch Ihr Passwort geschützt. Wer es erfährt, kann sich anmelden."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:204
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-setup-dialog.tsx:193
 msgid "Your app generates a new code every 30 seconds."
 msgstr "Ihre App erzeugt alle 30 Sekunden einen neuen Code."
 
@@ -7583,7 +7598,7 @@ msgstr "Eigenes Bild"
 #~ msgid "Your image: JPG, PNG or WebP, up to {0}, at least 1920 × 1080 pixels recommended."
 #~ msgstr "Eigenes Bild: JPG, PNG oder WebP, bis {0}, empfohlen ab 1920 × 1080 Pixel."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:262
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:255
 msgid "Your new recovery codes"
 msgstr "Ihre neuen Wiederherstellungscodes"
 
@@ -7595,11 +7610,11 @@ msgstr "Ihr Passwort wurde erfolgreich zurückgesetzt. Sie können sich jetzt mi
 msgid "Your password was changed, so you've been signed out on all other devices."
 msgstr "Ihr Passwort wurde geändert, daher wurden Sie auf allen anderen Geräten abgemeldet."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:265
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-section.tsx:258
 msgid "Your previous codes no longer work. Save these somewhere safe — this is the only time they're shown."
 msgstr "Ihre bisherigen Codes funktionieren nicht mehr. Bewahren Sie diese sicher auf — sie werden nur dieses eine Mal angezeigt."
 
-#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:93
+#: src/routes/_dashboard-layout/(user-view)/profile/-components/two-factor-disable-dialog.tsx:95
 msgid "Your recovery codes will be deleted, and you'll be signed out on all other devices."
 msgstr "Ihre Wiederherstellungscodes werden gelöscht und Sie werden auf allen anderen Geräten abgemeldet."
 
