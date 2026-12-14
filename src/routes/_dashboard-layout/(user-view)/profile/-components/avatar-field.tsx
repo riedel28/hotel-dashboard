@@ -47,7 +47,6 @@ export function AvatarField({ user }: AvatarFieldProps) {
   const [isDragging, setIsDragging] = React.useState(false);
   const [rejection, setRejection] = React.useState<string | null>(null);
   const [pending, setPending] = React.useState<LoadedImage | null>(null);
-  const [imageBroken, setImageBroken] = React.useState(false);
 
   const initials =
     `${user.first_name?.[0] ?? ''}${user.last_name?.[0] ?? ''}`.toUpperCase() ||
@@ -62,7 +61,6 @@ export function AvatarField({ user }: AvatarFieldProps) {
     mutationFn: (avatar_url: string | null) => updateMe({ avatar_url }),
     onSuccess: (updated) => {
       queryClient.setQueryData(profileKeys.me, updated);
-      setImageBroken(false);
     }
   });
 
@@ -72,7 +70,6 @@ export function AvatarField({ user }: AvatarFieldProps) {
    */
   const upload = (dataUri: string | null, previousAvatar: string | null) => {
     setRejection(null);
-    setImageBroken(false);
     mutation.mutate(dataUri, {
       onSuccess: () => {
         toast.success(dataUri ? t`Photo updated` : t`Photo removed`, {
@@ -187,13 +184,7 @@ export function AvatarField({ user }: AvatarFieldProps) {
           size="xl"
           className="size-full border"
         >
-          {displayedAvatar && !imageBroken && (
-            <AvatarImage
-              src={displayedAvatar}
-              alt=""
-              onError={() => setImageBroken(true)}
-            />
-          )}
+          {displayedAvatar && <AvatarImage src={displayedAvatar} alt="" />}
           <AvatarFallback className="text-xl font-medium">
             {initials}
           </AvatarFallback>
