@@ -4,6 +4,7 @@ import type { NextFunction, Response } from 'express';
 
 import { db } from '../db/pool';
 import { users } from '../db/schema';
+import { isRememberedSession, issueSession } from '../utils/session';
 import type { AuthenticatedRequest } from './auth';
 
 /** How long a password entry keeps counting as proof of presence. */
@@ -16,6 +17,8 @@ export const FRESH_AUTH_WINDOW_SECONDS = 15 * 60;
  *
  * On failure it answers 401 `REAUTH_REQUIRED`, which the client turns into a
  * password prompt before replaying the identical request with `current_password`.
+ * A correct password also refreshes the session cookie, so the next requests
+ * within the window aren't asked again.
  *
  * Must be used after `authenticateToken`.
  */
@@ -68,6 +71,8 @@ export async function requireFreshAuth(
         code: 'REAUTH_FAILED'
       });
     }
+
+    await issueSession(res, Number(req.user.id), isRememberedSession(req.user));
 
     return next();
   } catch (error) {

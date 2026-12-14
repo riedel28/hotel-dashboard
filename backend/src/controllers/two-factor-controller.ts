@@ -5,6 +5,7 @@ import { db } from '../db/pool';
 import { twoFactorRecoveryCodes, users } from '../db/schema';
 import type { AuthenticatedRequest } from '../middleware/auth';
 import { encryptSecret } from '../utils/secret-box';
+import { isRememberedSession, issueSession } from '../utils/session';
 import {
   buildOtpauthUri,
   createRecoveryCodes,
@@ -237,6 +238,9 @@ async function disable(req: AuthenticatedRequest, res: Response) {
         .delete(twoFactorRecoveryCodes)
         .where(eq(twoFactorRecoveryCodes.user_id, userId));
     });
+
+    // Bumping token_version invalidated this device too, so re-issue its cookie.
+    await issueSession(res, userId, isRememberedSession(req.user));
 
     res.status(200).json({ message: 'Two-factor authentication disabled' });
   } catch (error) {

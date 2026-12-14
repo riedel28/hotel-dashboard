@@ -5,10 +5,28 @@ import request from 'supertest';
 import app from '../src/app';
 import { db } from '../src/db/pool';
 import { users } from '../src/db/schema';
+import { verifyToken } from '../src/utils/jwt';
 import { decryptSecret } from '../src/utils/secret-box';
 import { createTestUser } from './helpers/db-helpers';
 
 const VALID_PASSWORD = 'Password123!';
+const DAY_SECONDS = 24 * 60 * 60;
+
+/** The one session cookie a response sets; fails if there are none or several. */
+function sessionCookieFrom(response: request.Response) {
+  const cookies = (response.get('Set-Cookie') ?? []).filter((cookie) =>
+    cookie.startsWith('auth_token=')
+  );
+  expect(cookies).toHaveLength(1);
+
+  const header = cookies[0]!;
+  return {
+    /** Ready to send back in a Cookie header. */
+    pair: header.split(';')[0]!,
+    token: header.split(';')[0]!.slice('auth_token='.length),
+    maxAge: Number(/Max-Age=(\d+)/.exec(header)?.[1])
+  };
+}
 
 /** Reads the secret the server parked on the row and produces a live code. */
 async function currentCodeFor(userId: number): Promise<string> {
@@ -396,7 +414,7 @@ describe('Two-factor authentication', () => {
 
   describe('fresh-auth requirement', () => {
     /** A session older than the 15-minute freshness window. */
-    async function staleTokenFor(id: number, isAdmin = false) {
+    async function staleTokenFor(id: number, lifetimeSeconds = DAY_SECONDS) {
       const { createSecretKey } = await import('node:crypto');
       const { SignJWT } = await import('jose');
       const issuedAt = Math.floor(Date.now() / 1000) - 60 * 60;
@@ -406,13 +424,13 @@ describe('Two-factor authentication', () => {
         email: userEmail,
         first_name: '',
         last_name: '',
-        is_admin: isAdmin,
+        is_admin: false,
         token_version: 0,
         purpose: 'auth'
       })
         .setProtectedHeader({ alg: 'HS256' })
         .setIssuedAt(issuedAt)
-        .setExpirationTime('24h')
+        .setExpirationTime(issuedAt + lifetimeSeconds)
         .sign(createSecretKey(process.env.JWT_SECRET!, 'utf-8'));
     }
 
@@ -451,11 +469,123 @@ describe('Two-factor authentication', () => {
     });
 
     test('a recent session needs no password', async () => {
+      const response = await request(app)
+        .post('/api/two-factor/setup')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({})
+        .expect(200);
+
+      expect(response.get('Set-Cookie')).toBeUndefined();
+    });
+
+    test('confirming the password once covers the following requests', async () => {
+      const stale = await staleTokenFor(userId);
+
+      const confirmed = await request(app)
+        .post('/api/two-factor/setup')
+        .set('Cookie', `auth_token=${stale}`)
+        .send({ current_password: VALID_PASSWORD })
+        .expect(200);
+
+      await request(app)
+        .post('/api/two-factor/enable')
+        .set('Cookie', sessionCookieFrom(confirmed).pair)
+        .send({ code: await currentCodeFor(userId) })
+        .expect(200);
+    });
+
+    test('the confirmation counts even when the code is wrong', async () => {
       await request(app)
         .post('/api/two-factor/setup')
         .set('Authorization', `Bearer ${authToken}`)
         .send({})
         .expect(200);
+      const stale = await staleTokenFor(userId);
+
+      const rejected = await request(app)
+        .post('/api/two-factor/enable')
+        .set('Cookie', `auth_token=${stale}`)
+        .send({ code: '000000', current_password: VALID_PASSWORD })
+        .expect(401);
+
+      expect(rejected.body.code).toBe('INVALID_2FA_CODE');
+
+      await request(app)
+        .post('/api/two-factor/enable')
+        .set('Cookie', sessionCookieFrom(rejected).pair)
+        .send({ code: await currentCodeFor(userId) })
+        .expect(200);
+    });
+
+    test('a wrong password leaves the session stale', async () => {
+      const stale = await staleTokenFor(userId);
+
+      const rejected = await request(app)
+        .post('/api/two-factor/setup')
+        .set('Cookie', `auth_token=${stale}`)
+        .send({ current_password: 'NotMyPassword1!' })
+        .expect(401);
+
+      expect(rejected.get('Set-Cookie')).toBeUndefined();
+
+      const retry = await request(app)
+        .post('/api/two-factor/setup')
+        .set('Cookie', `auth_token=${stale}`)
+        .send({})
+        .expect(401);
+
+      expect(retry.body.code).toBe('REAUTH_REQUIRED');
+    });
+
+    test.each([
+      { kind: 'one-day', tokenDays: 1, cookieDays: 1 },
+      // JWT_EXPIRES_IN is 7d, the "remember me" cookie itself lasts 30
+      { kind: 'remembered', tokenDays: 7, cookieDays: 30 }
+    ])(
+      'a $kind session keeps its lifetime',
+      async ({ tokenDays, cookieDays }) => {
+        const stale = await staleTokenFor(userId, tokenDays * DAY_SECONDS);
+
+        const confirmed = await request(app)
+          .post('/api/two-factor/setup')
+          .set('Cookie', `auth_token=${stale}`)
+          .send({ current_password: VALID_PASSWORD })
+          .expect(200);
+
+        const cookie = sessionCookieFrom(confirmed);
+        const { iat, exp } = await verifyToken(cookie.token);
+
+        expect(cookie.maxAge).toBe(cookieDays * DAY_SECONDS);
+        expect(Math.round((exp! - iat!) / DAY_SECONDS)).toBe(tokenDays);
+      }
+    );
+
+    test('disabling 2FA leaves this device with one valid cookie', async () => {
+      await enrol(authToken, userId);
+      const stale = await staleTokenFor(userId, 7 * DAY_SECONDS);
+
+      const disabled = await request(app)
+        .post('/api/two-factor/disable')
+        .set('Cookie', `auth_token=${stale}`)
+        .send({
+          code: await currentCodeFor(userId),
+          current_password: VALID_PASSWORD
+        })
+        .expect(200);
+
+      const cookie = sessionCookieFrom(disabled);
+      expect(cookie.maxAge).toBe(30 * DAY_SECONDS);
+
+      await request(app)
+        .get('/api/two-factor')
+        .set('Cookie', cookie.pair)
+        .expect(200);
+
+      // Every other session is still retired.
+      await request(app)
+        .get('/api/two-factor')
+        .set('Authorization', `Bearer ${authToken}`)
+        .expect(401);
     });
   });
 
