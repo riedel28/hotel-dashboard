@@ -656,6 +656,10 @@ async function inviteUser(req: Request, res: Response) {
   }
 }
 
+/**
+ * Resends the link a pending user still has to open: an invitation to one who
+ * hasn't accepted theirs, a verification link to one who has a password.
+ */
 async function resendInvitation(req: Request, res: Response) {
   const userId = Number(req.params.id);
 
@@ -669,17 +673,19 @@ async function resendInvitation(req: Request, res: Response) {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    // Only resend for invited users (unverified, no password)
-    if (user.email_verified || user.password) {
-      return res
-        .status(400)
-        .json({ error: 'User is already verified or has a password set' });
+    if (user.email_verified) {
+      return res.status(400).json({ error: 'User is already verified' });
     }
 
-    const token = await issueToken(db, userId, 'invitation');
-    await sendInvitationFrom(req, user.email, token);
+    if (user.password) {
+      const token = await issueToken(db, userId, 'verification');
+      await sendVerificationEmail(user.email, token);
+    } else {
+      const token = await issueToken(db, userId, 'invitation');
+      await sendInvitationFrom(req, user.email, token);
+    }
 
-    res.status(200).json({ message: 'Invitation resent successfully' });
+    res.status(200).json({ message: 'Activation email resent successfully' });
   } catch (error) {
     console.error('Resend invitation error:', error);
     res.status(500).json({ error: 'Failed to resend invitation' });

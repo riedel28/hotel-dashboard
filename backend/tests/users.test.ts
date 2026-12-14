@@ -11,6 +11,13 @@ import {
   createTestUser
 } from './helpers/db-helpers';
 
+// No real mail: the sandbox refuses more than one message a second
+vi.mock('../src/utils/email', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../src/utils/email')>()),
+  sendInvitationEmail: async () => {},
+  sendVerificationEmail: async () => {}
+}));
+
 describe('Users API', () => {
   let authToken: string;
   let adminToken: string;
@@ -478,6 +485,37 @@ describe('Users API', () => {
         .send({ email: `invited-new-${Date.now()}@example.com` })
         .expect(200);
 
+      expect(await unusedTokens(invited.id)).toEqual([{ type: 'invitation' }]);
+    });
+
+    test('resending to a pending user sends the link they need', async () => {
+      const resend = (id: number) =>
+        request(app)
+          .post(`/api/users/invite/${id}/resend`)
+          .set('Authorization', `Bearer ${adminToken}`);
+
+      // Already verified: nothing to resend
+      await resend(testUserId).expect(400);
+
+      // Signed up with a password, email not confirmed yet
+      await db
+        .update(users)
+        .set({ email_verified: false })
+        .where(eq(users.id, testUserId));
+      await resend(testUserId).expect(200);
+      expect(await unusedTokens(testUserId)).toEqual([
+        { type: 'verification' }
+      ]);
+
+      // Invited, no password yet
+      const [invited] = await db
+        .insert(users)
+        .values({
+          email: `invited-${Date.now()}@example.com`,
+          email_verified: false
+        })
+        .returning({ id: users.id });
+      await resend(invited.id).expect(200);
       expect(await unusedTokens(invited.id)).toEqual([{ type: 'invitation' }]);
     });
 
