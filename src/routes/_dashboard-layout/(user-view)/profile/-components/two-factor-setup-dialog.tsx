@@ -151,6 +151,9 @@ export function TwoFactorSetupDialog({
   const enabled = recoveryCodes !== null;
 
   const requestClose = () => {
+    // The code may be turning 2FA on right now: leaving would promise it stays
+    // off and lose the recovery codes the answer brings.
+    if (isVerifying) return;
     // Once the codes exist 2FA is already on; closing is finishing, not aborting.
     if (enabled) {
       finish();
@@ -177,7 +180,7 @@ export function TwoFactorSetupDialog({
         <DialogContent
           className="max-h-[90dvh] gap-0 overflow-y-auto sm:max-w-lg"
           // Small screens get a full-height sheet rather than a floating box.
-          showCloseButton={!confirmCancel}
+          showCloseButton={!confirmCancel && !isVerifying}
         >
           <DialogHeader>
             <StepIndicator current={step} />
