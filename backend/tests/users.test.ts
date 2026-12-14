@@ -4,6 +4,7 @@ import request from 'supertest';
 import app from '../src/app';
 import { db } from '../src/db/pool';
 import { emailVerificationTokens, users } from '../src/db/schema';
+import { sendInvitationEmail, sendVerificationEmail } from '../src/utils/email';
 import {
   assignRoleToUser,
   createTestProperty,
@@ -14,8 +15,8 @@ import {
 // No real mail: the sandbox refuses more than one message a second
 vi.mock('../src/utils/email', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/utils/email')>()),
-  sendInvitationEmail: async () => {},
-  sendVerificationEmail: async () => {}
+  sendInvitationEmail: vi.fn(async () => {}),
+  sendVerificationEmail: vi.fn(async () => {})
 }));
 
 describe('Users API', () => {
@@ -506,6 +507,11 @@ describe('Users API', () => {
       expect(await unusedTokens(testUserId)).toEqual([
         { type: 'verification' }
       ]);
+      const { email } = await storedUser(testUserId);
+      expect(vi.mocked(sendVerificationEmail).mock.calls).toEqual([
+        [email, expect.any(String)]
+      ]);
+      expect(sendInvitationEmail).not.toHaveBeenCalled();
 
       // Invited, no password yet
       const [invited] = await db
@@ -514,9 +520,22 @@ describe('Users API', () => {
           email: `invited-${Date.now()}@example.com`,
           email_verified: false
         })
-        .returning({ id: users.id });
+        .returning({ id: users.id, email: users.email });
       await resend(invited.id).expect(200);
       expect(await unusedTokens(invited.id)).toEqual([{ type: 'invitation' }]);
+      expect(vi.mocked(sendInvitationEmail).mock.calls).toEqual([
+        [invited.email, expect.any(String), expect.any(String)]
+      ]);
+
+      // Asking for a "verification" email themselves gets them the invitation
+      // too: verified without a password, they could never accept it
+      await request(app)
+        .post('/api/auth/resend-verification')
+        .send({ email: invited.email })
+        .expect(200);
+      expect(await unusedTokens(invited.id)).toEqual([{ type: 'invitation' }]);
+      expect(sendInvitationEmail).toHaveBeenCalledTimes(2);
+      expect(sendVerificationEmail).toHaveBeenCalledTimes(1);
     });
 
     test('resending the same email leaves it verified', async () => {
@@ -533,6 +552,56 @@ describe('Users API', () => {
         email_verified: true
       });
       expect(await unusedTokens(testUserId)).toEqual([]);
+    });
+  });
+
+  describe('new pending users', () => {
+    async function tokensOf(email: string) {
+      return db
+        .select({
+          token: emailVerificationTokens.token,
+          type: emailVerificationTokens.type
+        })
+        .from(emailVerificationTokens)
+        .innerJoin(users, eq(users.id, emailVerificationTokens.user_id))
+        .where(eq(users.email, email));
+    }
+
+    test('inviting a user mails them the invitation', async () => {
+      const email = `invitee-${Date.now()}@example.com`;
+
+      const response = await request(app)
+        .post('/api/users/invite')
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ email })
+        .expect(201);
+
+      expect(response.body).toMatchObject({ email, email_verified: false });
+      const [link] = await tokensOf(email);
+      expect(link?.type).toBe('invitation');
+      expect(vi.mocked(sendInvitationEmail).mock.calls).toEqual([
+        [email, link?.token, expect.any(String)]
+      ]);
+    });
+
+    test('signing up mails a verification link', async () => {
+      const email = `signup-${Date.now()}@example.com`;
+
+      await request(app)
+        .post('/api/auth/sign-up')
+        .send({
+          email,
+          password: 'Another-Password-42!',
+          first_name: 'New',
+          last_name: 'User'
+        })
+        .expect(201);
+
+      const [link] = await tokensOf(email);
+      expect(link?.type).toBe('verification');
+      expect(vi.mocked(sendVerificationEmail).mock.calls).toEqual([
+        [email, link?.token]
+      ]);
     });
   });
 

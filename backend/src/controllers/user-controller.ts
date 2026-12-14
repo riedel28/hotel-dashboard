@@ -5,13 +5,13 @@ import type { Request, Response } from 'express';
 import env from '../../env';
 import { db, type Transaction } from '../db/pool';
 import { properties, userRoles, users } from '../db/schema';
-import {
-  createToken,
-  issueToken,
-  revokeTokens
-} from '../db/verification-tokens';
+import { revokeTokens } from '../db/verification-tokens';
 import type { AuthenticatedRequest } from '../middleware/auth';
-import { sendInvitationEmail, sendVerificationEmail } from '../utils/email';
+import {
+  type ActivationLink,
+  issueActivationLink,
+  sendActivationEmail
+} from '../utils/activation';
 import { escapeLikePattern } from '../utils/sql';
 
 interface UserRow {
@@ -376,31 +376,6 @@ async function updateMe(req: AuthenticatedRequest, res: Response) {
   }
 }
 
-/** The link a pending user opens to activate their account. */
-interface ActivationLink {
-  email: string;
-  token: string;
-  type: 'verification' | 'invitation';
-}
-
-/** An invitation until it is accepted, which is when the password is set. */
-function activationType(user: {
-  password: string | null;
-}): ActivationLink['type'] {
-  return user.password ? 'verification' : 'invitation';
-}
-
-async function sendActivationEmail(
-  req: Request,
-  { email, token, type }: ActivationLink
-) {
-  if (type === 'verification') {
-    await sendVerificationEmail(email, token);
-  } else {
-    await sendInvitationFrom(req, email, token);
-  }
-}
-
 /**
  * A new address is unproven, so changing the email unverifies it (the caller
  * sets `email_verified`) and issues a fresh activation link for it. Every link
@@ -421,8 +396,11 @@ async function linkForNewAddress(
   }
 
   await revokeTokens(tx, userId);
-  const type = activationType(current);
-  return { email, type, token: await createToken(tx, userId, type) };
+  return issueActivationLink(tx, {
+    id: userId,
+    email,
+    password: current.password
+  });
 }
 
 /**
@@ -431,7 +409,7 @@ async function linkForNewAddress(
  */
 async function sendNewAddressLink(req: Request, link: ActivationLink) {
   try {
-    await sendActivationEmail(req, link);
+    await sendActivationEmail(link, requesterName(req));
   } catch (error) {
     console.error('Email change link error:', error);
   }
@@ -580,22 +558,19 @@ async function updateSelectedProperty(req: Request, res: Response) {
   }
 }
 
-/** Mails an invitation in the name of the administrator making the request. */
-async function sendInvitationFrom(req: Request, email: string, token: string) {
+/** The administrator making the request, whose name an invitation carries. */
+function requesterName(req: Request) {
   const { user } = req as AuthenticatedRequest;
-  const inviterName = [user?.first_name, user?.last_name]
-    .filter(Boolean)
-    .join(' ');
-  await sendInvitationEmail(email, token, inviterName || undefined);
+  return (
+    [user?.first_name, user?.last_name].filter(Boolean).join(' ') || undefined
+  );
 }
 
 async function inviteUser(req: Request, res: Response) {
   const { email, first_name, last_name, is_admin, role_ids } = req.body;
 
   try {
-    let invitationToken: string | undefined;
-
-    const userWithRoles = await db.transaction(async (tx) => {
+    const { user, link } = await db.transaction(async (tx) => {
       // Check duplicate email
       const existing = await tx.query.users.findFirst({
         columns: { id: true },
@@ -633,32 +608,28 @@ async function inviteUser(req: Request, res: Response) {
         await tx.insert(userRoles).values(newUserRoles);
       }
 
-      invitationToken = await issueToken(tx, newUser.id, 'invitation');
+      const link = await issueActivationLink(tx, {
+        id: newUser.id,
+        email,
+        password: null
+      });
 
       // Fetch the created user with roles
-      return tx.query.users.findFirst({
+      const user = await tx.query.users.findFirst({
         columns: LIST_COLUMNS,
         where: eq(users.id, newUser.id),
-        with: {
-          userRoles: {
-            with: {
-              role: true
-            }
-          }
-        }
+        with: { userRoles: { with: { role: true } } }
       });
+      if (!user) {
+        throw new Error('Failed to create user');
+      }
+      return { user, link };
     });
 
     // Send invitation email after transaction commits
-    if (invitationToken) {
-      await sendInvitationFrom(req, email, invitationToken);
-    }
+    await sendActivationEmail(link, requesterName(req));
 
-    if (!userWithRoles) {
-      return res.status(500).json({ error: 'Failed to invite user' });
-    }
-
-    res.status(201).json(toUserResponse(userWithRoles));
+    res.status(201).json(toUserResponse(user));
   } catch (error) {
     const err = error as Error & { statusCode?: number };
     if (err.statusCode === 409) {
@@ -686,9 +657,8 @@ async function resendActivationEmail(req: Request, res: Response) {
       return res.status(400).json({ error: 'User is already verified' });
     }
 
-    const type = activationType(user);
-    const token = await issueToken(db, userId, type);
-    await sendActivationEmail(req, { email: user.email, token, type });
+    const link = await issueActivationLink(db, user);
+    await sendActivationEmail(link, requesterName(req));
 
     res.status(200).json({ message: 'Activation email resent successfully' });
   } catch (error) {

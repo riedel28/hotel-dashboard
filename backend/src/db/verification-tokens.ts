@@ -40,12 +40,16 @@ export async function revokeTokens(
     );
 }
 
-/** Stores a new link of this type and returns the token to put in the email. */
-export async function createToken(
+/**
+ * Stores a fresh link of this type and returns the token to put in the email.
+ * The ones sent before it are spent, so only it works.
+ */
+export async function issueToken(
   executor: Executor,
   userId: number,
   type: TokenType
 ) {
+  await revokeTokens(executor, userId, type);
   const token = generateVerificationToken();
   await executor.insert(emailVerificationTokens).values({
     user_id: userId,
@@ -54,16 +58,6 @@ export async function createToken(
     expires_at: new Date(Date.now() + TOKEN_TTL_MS[type])
   });
   return token;
-}
-
-/** A fresh link of this type, the ones sent before it spent so only it works. */
-export async function issueToken(
-  executor: Executor,
-  userId: number,
-  type: TokenType
-) {
-  await revokeTokens(executor, userId, type);
-  return createToken(executor, userId, type);
 }
 
 /**
