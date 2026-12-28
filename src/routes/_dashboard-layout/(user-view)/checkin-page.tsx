@@ -30,6 +30,7 @@ import {
   EmptyTitle
 } from '@/components/ui/empty';
 import { useDocumentTitle } from '@/hooks/use-document-title';
+import { optimisticUpdate } from '@/lib/optimistic';
 
 import { CheckinForm } from './checkin-page/-components/checkin-form';
 import { CheckinSkeleton } from './checkin-page/-components/checkin-skeleton';
@@ -96,20 +97,15 @@ function CheckinScreens() {
   // back if the server rejects it.
   const switching = useMutation({
     mutationFn: setCheckinEnabled,
-    onMutate: async (enabled) => {
-      await queryClient.cancelQueries({ queryKey: queryOptions.queryKey });
-      const previous = queryClient.getQueryData(queryOptions.queryKey);
-      queryClient.setQueryData(queryOptions.queryKey, (current) =>
-        current ? { ...current, enabled } : current
-      );
-      return { previous };
-    },
+    onMutate: (enabled) =>
+      optimisticUpdate(queryClient, queryOptions.queryKey, (current) => ({
+        ...current,
+        enabled
+      })),
     onSuccess: (settings) =>
       queryClient.setQueryData(queryOptions.queryKey, settings),
     onError: (error, enabled, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(queryOptions.queryKey, context.previous);
-      }
+      context?.rollback();
       console.error('Failed to switch online check-in:', error);
       toast.error(
         enabled

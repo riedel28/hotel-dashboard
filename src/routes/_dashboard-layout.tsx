@@ -98,9 +98,11 @@ export const Route = createFileRoute('/_dashboard-layout')({
       });
     }
 
+    const isUserView = viewOf(location.pathname) === 'user';
+
     // Start loading the property list in parallel with the selected property
     // so `loader` below doesn't pay a second sequential round-trip.
-    if (viewOf(location.pathname) === 'user') {
+    if (isUserView) {
       void context.queryClient.prefetchQuery(
         selectablePropertiesQueryOptions()
       );
@@ -116,14 +118,14 @@ export const Route = createFileRoute('/_dashboard-layout')({
       throw redirect({ to: '/' });
     }
 
-    return { disabledNavItems, selectedProperty };
+    return { disabledNavItems, isUserView, selectedProperty };
   },
   // No auth check here: `beforeLoad` above always runs first, and its redirect
   // throws, so an unauthenticated request never reaches this loader.
-  loader: async ({ context: { queryClient }, location }) => {
+  loader: async ({ context: { isUserView, queryClient } }) => {
     // Warms the property selector's list so the header renders with it. The
     // admin area has no selector, so it does not wait for one.
-    if (viewOf(location.pathname) === 'user') {
+    if (isUserView) {
       await queryClient.ensureQueryData(selectablePropertiesQueryOptions());
     }
   },

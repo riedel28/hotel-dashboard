@@ -1,18 +1,33 @@
-import { i18n } from '@lingui/core';
+import { i18n, type Messages } from '@lingui/core';
 
 // The default locale ships in the main bundle, so a first visit doesn't wait
 // for one more request before anything renders; the others load on demand.
 import { messages as enMessages } from './locales/en/messages.po';
 
+function activate(locale: string, messages: Messages) {
+  i18n.loadAndActivate({ locale, messages });
+  document.documentElement.lang = locale;
+}
+
+function readStoredLocale(): string {
+  try {
+    return localStorage.getItem('locale') ?? 'en';
+  } catch {
+    return 'en';
+  }
+}
+
 /**
- * Synchronously activate the bundled default locale. Returns true if the
- * requested locale was activated synchronously and no async load is needed.
+ * Activate the initial locale before React mounts: synchronous for the
+ * bundled English catalog, async for German.
  */
-export function activateLocaleSync(locale: string): boolean {
-  if (locale !== 'en') return false;
-  i18n.loadAndActivate({ locale: 'en', messages: enMessages });
-  document.documentElement.lang = 'en';
-  return true;
+export function initLocale(): Promise<void> | undefined {
+  const locale = readStoredLocale();
+  if (locale !== 'de') {
+    activate('en', enMessages);
+    return;
+  }
+  return loadCatalog('de');
 }
 
 /**
@@ -21,13 +36,10 @@ export function activateLocaleSync(locale: string): boolean {
  * bundled English catalog.
  */
 export async function loadCatalog(locale: string) {
-  if (activateLocaleSync(locale)) return;
-
-  const messages =
-    locale === 'de'
-      ? (await import('./locales/de/messages.po')).messages
-      : enMessages;
-  const resolvedLocale = locale === 'de' ? 'de' : 'en';
-  i18n.loadAndActivate({ locale: resolvedLocale, messages });
-  document.documentElement.lang = resolvedLocale;
+  if (locale !== 'de') {
+    activate('en', enMessages);
+    return;
+  }
+  const { messages } = await import('./locales/de/messages.po');
+  activate('de', messages);
 }

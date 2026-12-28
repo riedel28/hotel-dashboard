@@ -9,6 +9,7 @@ import {
   productsByCategoryQueryOptions,
   updateProduct
 } from '@/api/products';
+import { optimisticUpdate } from '@/lib/optimistic';
 
 import type { ProductFormValues } from './product-form-drawer';
 
@@ -23,26 +24,19 @@ export function useProductMutations(categoryId: number) {
   const queryClient = useQueryClient();
   const { queryKey } = productsByCategoryQueryOptions(categoryId);
 
+  const sortProducts = (products: Product[]) =>
+    [...products].sort((a, b) => a.title.localeCompare(b.title));
+
   const patchProducts = (update: (products: Product[]) => Product[]) => {
     queryClient.setQueryData(queryKey, (products) =>
-      products
-        ? update(products).sort((a, b) => a.title.localeCompare(b.title))
-        : products
+      products ? sortProducts(update(products)) : products
     );
   };
 
-  const patchOptimistically = async (
-    update: (products: Product[]) => Product[]
-  ) => {
-    await queryClient.cancelQueries({ queryKey });
-    const previous = queryClient.getQueryData<Product[]>(queryKey);
-    patchProducts(update);
-    return { previous };
-  };
-
-  const rollback = (context: { previous?: Product[] } | undefined) => {
-    if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
-  };
+  const patchOptimistically = (update: (products: Product[]) => Product[]) =>
+    optimisticUpdate(queryClient, queryKey, (products) =>
+      sortProducts(update(products))
+    );
 
   const create = useMutation({
     mutationFn: (values: ProductFormValues) =>
@@ -81,7 +75,7 @@ export function useProductMutations(categoryId: number) {
       toast.success(t`Product “${product.title}” updated`);
     },
     onError: (error, _variables, context) => {
-      rollback(context);
+      context?.rollback();
       toast.error(t`Failed to update product`, { description: error.message });
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey })
@@ -97,7 +91,7 @@ export function useProductMutations(categoryId: number) {
       toast.success(t`Product “${product.title}” deleted`);
     },
     onError: (error, _product, context) => {
-      rollback(context);
+      context?.rollback();
       toast.error(t`Failed to delete product`, { description: error.message });
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey })

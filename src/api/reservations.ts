@@ -23,6 +23,8 @@ import {
   type UpdateReservationData
 } from '../../shared/types/reservations';
 
+export const reservationsListQueryKey = ['reservations', 'list'] as const;
+
 function reservationsQueryOptions({
   page,
   per_page,
@@ -35,7 +37,7 @@ function reservationsQueryOptions({
 }: FetchReservationsParams) {
   return queryOptions({
     queryKey: [
-      'reservations',
+      ...reservationsListQueryKey,
       page,
       per_page,
       status,

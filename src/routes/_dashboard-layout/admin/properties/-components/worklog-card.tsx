@@ -23,6 +23,7 @@ import {
   TooltipTrigger
 } from '@/components/ui/tooltip';
 import { useFormatLocalized } from '@/hooks/use-format-localized';
+import { optimisticUpdate } from '@/lib/optimistic';
 import { cn } from '@/lib/utils';
 import { getFullName, getInitials } from '@/utils/user';
 
@@ -53,6 +54,7 @@ export function WorklogCard({ worklog }: { worklog: Worklog }) {
   const formatLocalized = useFormatLocalized();
   const queryClient = useQueryClient();
   const [isEditing, setIsEditing] = useState(false);
+  const [draft, setDraft] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   const { queryKey: worklogsKey } = worklogsQueryOptions(worklog.property_id);
@@ -61,22 +63,23 @@ export function WorklogCard({ worklog }: { worklog: Worklog }) {
     mutationFn: (message: string) =>
       updateWorklog(worklog.property_id, worklog.id, { message }),
     onMutate: async (message) => {
-      await queryClient.cancelQueries({ queryKey: worklogsKey });
-      const previous = queryClient.getQueryData<Worklog[]>(worklogsKey);
-      queryClient.setQueryData<Worklog[]>(worklogsKey, (entries) =>
-        entries?.map((entry) =>
-          entry.id === worklog.id
-            ? { ...entry, message, updated_at: new Date().toISOString() }
-            : entry
-        )
+      const rollback = await optimisticUpdate(
+        queryClient,
+        worklogsKey,
+        (entries) =>
+          entries.map((entry) =>
+            entry.id === worklog.id ? { ...entry, message } : entry
+          )
       );
       setIsEditing(false);
-      return { previous };
+      return rollback;
     },
-    onError: (_error, _message, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(worklogsKey, context.previous);
-      }
+    onSuccess: () => {
+      setDraft(null);
+    },
+    onError: (_error, message, context) => {
+      context?.rollback();
+      setDraft(message);
       setIsEditing(true);
       toast.error(t`Failed to update entry. Please try again.`);
     },
@@ -169,7 +172,12 @@ export function WorklogCard({ worklog }: { worklog: Worklog }) {
                   full on touch screens, which have no hover */}
               <DataGridRowActions className="focus-visible:opacity-100 aria-expanded:opacity-100 pointer-fine:opacity-40 pointer-fine:group-hover/entry:opacity-100" />
               <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setIsEditing(true)}>
+                <DropdownMenuItem
+                  onClick={() => {
+                    setDraft(worklog.message);
+                    setIsEditing(true);
+                  }}
+                >
                   <PencilIcon />
                   <Trans>Edit</Trans>
                 </DropdownMenuItem>
@@ -188,11 +196,14 @@ export function WorklogCard({ worklog }: { worklog: Worklog }) {
         <div className="col-start-2 min-w-0">
           {isEditing ? (
             <WorklogMessageForm
-              message={worklog.message}
+              message={draft ?? worklog.message}
               submitLabel={<Trans>Update</Trans>}
               isPending={updateMutation.isPending}
               onSubmit={updateMutation.mutate}
-              onCancel={() => setIsEditing(false)}
+              onCancel={() => {
+                setDraft(null);
+                setIsEditing(false);
+              }}
             />
           ) : (
             <p className="text-sm wrap-break-word whitespace-pre-wrap">

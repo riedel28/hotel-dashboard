@@ -30,7 +30,13 @@ interface CountryFlagProps extends React.HTMLAttributes<HTMLElement> {
   className?: string;
 }
 
-export function CountryFlag({ code, className, ...props }: CountryFlagProps) {
+export function CountryFlag({
+  code,
+  className,
+  'aria-label': ariaLabel,
+  'aria-hidden': ariaHidden,
+  ...props
+}: CountryFlagProps) {
   const upperCode = code.toUpperCase();
   const src = flagUrls[upperCode];
 
@@ -43,7 +49,8 @@ export function CountryFlag({ code, className, ...props }: CountryFlagProps) {
           className
         )}
         style={flagBox}
-        aria-label={props['aria-label'] ?? upperCode}
+        aria-hidden={ariaHidden}
+        aria-label={ariaHidden ? undefined : (ariaLabel ?? upperCode)}
         title={props.title ?? upperCode}
       />
     );
@@ -52,7 +59,8 @@ export function CountryFlag({ code, className, ...props }: CountryFlagProps) {
   return (
     <img
       src={src}
-      alt={props['aria-hidden'] ? '' : (props['aria-label'] ?? '')}
+      alt={ariaHidden ? '' : (ariaLabel ?? '')}
+      aria-hidden={ariaHidden}
       loading="lazy"
       decoding="async"
       draggable={false}

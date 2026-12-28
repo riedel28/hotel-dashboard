@@ -13,6 +13,7 @@ import {
   moveCmsNode,
   setCmsNodeVisibility
 } from '@/api/cms';
+import { optimisticUpdate } from '@/lib/optimistic';
 
 // The structural changes, applied at once (no Save button): create, move,
 // hide/show, duplicate and delete, each with its toasts. The form's own save
@@ -26,20 +27,8 @@ export function useCmsMutations() {
   const queryClient = useQueryClient();
   const { queryKey } = cmsNodesQueryOptions;
   const refetch = () => queryClient.invalidateQueries({ queryKey });
-
-  const patchOptimistically = async (
-    update: (nodes: CmsNode[]) => CmsNode[]
-  ) => {
-    await queryClient.cancelQueries({ queryKey });
-    const previous = queryClient.getQueryData<CmsNode[]>(queryKey);
-    queryClient.setQueryData<CmsNode[]>(queryKey, (nodes) =>
-      nodes ? update(nodes) : nodes
-    );
-    return { previous };
-  };
-  const rollback = (context: { previous?: CmsNode[] } | undefined) => {
-    if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
-  };
+  const patchOptimistically = (update: (nodes: CmsNode[]) => CmsNode[]) =>
+    optimisticUpdate(queryClient, queryKey, update);
 
   const create = useMutation({
     mutationFn: createCmsNode,
@@ -67,7 +56,7 @@ export function useCmsMutations() {
         );
       }),
     onError: (error, _variables, context) => {
-      rollback(context);
+      context?.rollback();
       toast.error(t`Failed to move the item`, { description: error.message });
     },
     onSettled: refetch
@@ -81,7 +70,7 @@ export function useCmsMutations() {
         nodes.map((n) => (n.id === id ? { ...n, hidden } : n))
       ),
     onError: (error, _variables, context) => {
-      rollback(context);
+      context?.rollback();
       toast.error(t`Failed to change the visibility`, {
         description: error.message
       });
@@ -112,7 +101,7 @@ export function useCmsMutations() {
       toast.success(t`“${node.title}” deleted`);
     },
     onError: (error, _node, context) => {
-      rollback(context);
+      context?.rollback();
       toast.error(t`Failed to delete the item`, { description: error.message });
     },
     onSettled: refetch

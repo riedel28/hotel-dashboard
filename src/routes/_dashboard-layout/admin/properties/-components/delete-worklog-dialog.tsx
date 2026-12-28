@@ -1,6 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Loader2Icon } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -18,6 +17,7 @@ import {
   AlertDialogTitle
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { optimisticUpdate } from '@/lib/optimistic';
 
 interface DeleteWorklogDialogProps {
   open: boolean;
@@ -40,21 +40,19 @@ export function DeleteWorklogDialog({
   const deleteMutation = useMutation({
     mutationFn: () => deleteWorklog(worklog.property_id, worklog.id),
     onMutate: async () => {
-      await queryClient.cancelQueries({ queryKey: worklogsKey });
-      const previous = queryClient.getQueryData<Worklog[]>(worklogsKey);
-      queryClient.setQueryData<Worklog[]>(worklogsKey, (entries) =>
-        entries?.filter((entry) => entry.id !== worklog.id)
+      const rollback = await optimisticUpdate(
+        queryClient,
+        worklogsKey,
+        (entries) => entries.filter((entry) => entry.id !== worklog.id)
       );
       onOpenChange(false);
-      return { previous };
+      return rollback;
     },
     onSuccess: () => {
       toast.success(t`Entry was deleted`);
     },
     onError: (_error, _variables, context) => {
-      if (context?.previous) {
-        queryClient.setQueryData(worklogsKey, context.previous);
-      }
+      context?.rollback();
       toast.error(t`Failed to delete entry. Please try again.`);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: worklogsKey })
@@ -81,14 +79,7 @@ export function DeleteWorklogDialog({
           <AlertDialogCancel>
             <Trans>Cancel</Trans>
           </AlertDialogCancel>
-          <Button
-            variant="destructive"
-            onClick={() => deleteMutation.mutate()}
-            disabled={deleteMutation.isPending}
-          >
-            {deleteMutation.isPending && (
-              <Loader2Icon className="animate-spin" />
-            )}
+          <Button variant="destructive" onClick={() => deleteMutation.mutate()}>
             <Trans>Delete</Trans>
           </Button>
         </AlertDialogFooter>
