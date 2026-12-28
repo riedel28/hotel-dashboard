@@ -1,14 +1,18 @@
-import { hasFlag } from 'country-flag-icons';
-import * as Flags from 'country-flag-icons/react/3x2';
-import type { ReactNode } from 'react';
-
 import { cn } from '@/lib/utils';
 
-type FlagComponent = (
-  props: React.HTMLAttributes<HTMLElement & SVGElement>
-) => ReactNode;
+// Load only the URLs of the 3x2 SVGs instead of bundling all ~265 React SVG
+// components into JS (~200+ kB). Each rendered flag fetches a single tiny
+// immutable SVG asset on demand.
+const flagModules = import.meta.glob<string>(
+  '/node_modules/country-flag-icons/3x2/*.svg',
+  { query: '?url', import: 'default', eager: true }
+);
 
-const flagComponents = Flags as Record<string, FlagComponent>;
+const flagUrls: Record<string, string> = {};
+for (const [path, url] of Object.entries(flagModules)) {
+  const code = path.slice(path.lastIndexOf('/') + 1, -4);
+  flagUrls[code] = url;
+}
 
 // Callers size the flag as a square (`size-4`), but the artwork is 3:2: the
 // width is kept and the height follows it, so the corner radius lands on the
@@ -21,18 +25,16 @@ const flagBox = { height: 'auto', aspectRatio: '3 / 2' };
 const flagEdge =
   'outline outline-black/10 -outline-offset-1 dark:outline-white/10';
 
-interface CountryFlagProps extends React.HTMLAttributes<
-  HTMLElement & SVGElement
-> {
+interface CountryFlagProps extends React.HTMLAttributes<HTMLElement> {
   code: string;
   className?: string;
 }
 
 export function CountryFlag({ code, className, ...props }: CountryFlagProps) {
   const upperCode = code.toUpperCase();
+  const src = flagUrls[upperCode];
 
-  const Flag = hasFlag(upperCode) ? flagComponents[upperCode] : undefined;
-  if (!Flag) {
+  if (!src) {
     return (
       <span
         className={cn(
@@ -48,8 +50,13 @@ export function CountryFlag({ code, className, ...props }: CountryFlagProps) {
   }
 
   return (
-    <Flag
-      className={cn('shrink-0 rounded-xs', flagEdge, className)}
+    <img
+      src={src}
+      alt={props['aria-hidden'] ? '' : (props['aria-label'] ?? '')}
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+      className={cn('inline-block shrink-0 rounded-xs', flagEdge, className)}
       style={flagBox}
       {...props}
     />

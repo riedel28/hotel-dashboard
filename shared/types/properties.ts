@@ -1,7 +1,6 @@
-import countries from 'i18n-iso-countries';
-import en from 'i18n-iso-countries/langs/en.json';
 import { z } from 'zod';
 
+import { isValidCountryCode } from '../countries';
 import {
   pageSchema,
   paginatedResponseSchema,
@@ -10,14 +9,12 @@ import {
   sortOrderSchema
 } from './list-params';
 
-countries.registerLocale(en);
-
 export const countryCodeSchema = z
   .string()
   .min(2)
   .max(2)
   .toUpperCase()
-  .refine((code) => countries.isValid(code), {
+  .refine((code) => isValidCountryCode(code), {
     message: 'Invalid country code'
   });
 

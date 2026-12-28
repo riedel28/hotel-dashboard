@@ -98,6 +98,14 @@ export const Route = createFileRoute('/_dashboard-layout')({
       });
     }
 
+    // Start loading the property list in parallel with the selected property
+    // so `loader` below doesn't pay a second sequential round-trip.
+    if (viewOf(location.pathname) === 'user') {
+      void context.queryClient.prefetchQuery(
+        selectablePropertiesQueryOptions()
+      );
+    }
+
     const selectedProperty = await fetchSelectedProperty(
       context.queryClient,
       context.auth.user?.selected_property_id

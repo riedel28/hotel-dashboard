@@ -25,7 +25,14 @@ import {
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { NumberInput } from '@/components/ui/number-input';
-import { RichTextEditor } from '@/components/ui/rich-text-editor';
+import { Skeleton } from '@/components/ui/skeleton';
+
+// TipTap (~424 kB) is only needed once the user opens the product drawer.
+const LazyRichTextEditor = React.lazy(() =>
+  import('@/components/ui/rich-text-editor').then((m) => ({
+    default: m.RichTextEditor
+  }))
+);
 
 const formSchema = createProductSchema.omit({ category_id: true });
 
@@ -119,13 +126,19 @@ export function ProductFormDrawer({
                           (<Trans>Optional</Trans>)
                         </span>
                       </FieldLabel>
-                      <RichTextEditor
-                        id="product-description"
-                        value={field.value ?? ''}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                        aria-invalid={fieldState.invalid}
-                      />
+                      <React.Suspense
+                        fallback={
+                          <Skeleton className="h-36 w-full rounded-md" />
+                        }
+                      >
+                        <LazyRichTextEditor
+                          id="product-description"
+                          value={field.value ?? ''}
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          aria-invalid={fieldState.invalid}
+                        />
+                      </React.Suspense>
                       {fieldState.invalid && (
                         <FieldError errors={[fieldState.error]} />
                       )}

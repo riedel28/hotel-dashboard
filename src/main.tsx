@@ -14,11 +14,17 @@ import { ThemeProvider } from './components/theme-provider';
 
 import './globals.css';
 import { Toaster } from './components/ui/sonner';
-import { loadCatalog } from './i18n';
+import { activateLocaleSync, loadCatalog } from './i18n';
 import { redactUrl } from './lib/analytics';
 import { createQueryClient } from './lib/query-client';
 // Import the generated route tree
 import { routeTree } from './routeTree.gen';
+
+const initialLocale = localStorage.getItem('locale') ?? 'en';
+const isLocaleReadySync = activateLocaleSync(initialLocale);
+const initialCatalogPromise = isLocaleReadySync
+  ? null
+  : loadCatalog(initialLocale);
 
 const queryClient = createQueryClient();
 
@@ -81,11 +87,11 @@ function InnerApp() {
 }
 
 function App() {
-  const [ready, setReady] = React.useState(false);
+  const [ready, setReady] = React.useState(isLocaleReadySync);
 
   React.useEffect(() => {
-    const locale = localStorage.getItem('locale') ?? 'en';
-    loadCatalog(locale).finally(() => setReady(true));
+    if (!initialCatalogPromise) return;
+    void initialCatalogPromise.finally(() => setReady(true));
   }, []);
 
   if (!ready) return null;

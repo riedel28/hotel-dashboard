@@ -55,9 +55,27 @@ export default defineConfig({
     exclude: ['crypto']
   },
   build: {
-    rollupOptions: {
+    // Keep country flag SVGs as separate immutable files instead of inlining
+    // all ~265 flags as data URIs into the JS chunk (~230 kB).
+    assetsInlineLimit: (filePath) =>
+      filePath.includes('country-flag-icons') ? false : undefined,
+    rolldownOptions: {
       output: {
-        assetFileNames: 'assets/[name]-[hash].[ext]'
+        assetFileNames: 'assets/[name]-[hash].[ext]',
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react-vendor',
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 30
+            },
+            {
+              name: 'tanstack-vendor',
+              test: /[\\/]node_modules[\\/]@tanstack[\\/](react-router|react-query|router-core|query-core)[\\/]/,
+              priority: 20
+            }
+          ]
+        }
       }
     }
   }
