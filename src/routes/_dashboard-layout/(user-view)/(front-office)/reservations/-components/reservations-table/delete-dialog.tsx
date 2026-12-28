@@ -1,7 +1,10 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Loader2Icon } from 'lucide-react';
-import type { Reservation } from 'shared/types/reservations';
+import type {
+  FetchReservationsResponse,
+  Reservation
+} from 'shared/types/reservations';
 import { toast } from 'sonner';
 
 import { client } from '@/api/client';
@@ -58,18 +61,42 @@ export function DeleteDialog({
 
   const deleteReservationMutation = useMutation({
     mutationFn: () => deleteReservation(reservationId),
-    onSuccess: async () => {
-      // First close the modal
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: ['reservations'] });
+      const previous = queryClient.getQueriesData<FetchReservationsResponse>({
+        queryKey: ['reservations']
+      });
+      queryClient.setQueriesData<FetchReservationsResponse>(
+        { queryKey: ['reservations'] },
+        (data) => {
+          if (!data || !Array.isArray(data.index)) return data;
+          const nextIndex = data.index.filter((r) => r.id !== reservationId);
+          if (nextIndex.length === data.index.length) return data;
+          const nextTotal = Math.max(0, data.total - 1);
+          return {
+            ...data,
+            index: nextIndex,
+            total: nextTotal,
+            page_count: Math.ceil(nextTotal / data.per_page)
+          };
+        }
+      );
       onOpenChange(false);
-
-      // Then update the table and show success message after the update
-      await queryClient.invalidateQueries({ queryKey: ['reservations'] });
-
+      return { previous };
+    },
+    onSuccess: () => {
       toast.success(t`The reservation ${reservationNr} has been deleted`);
     },
-    onError: () => {
+    onError: (_error, _variables, context) => {
+      if (context?.previous) {
+        for (const [key, data] of context.previous) {
+          queryClient.setQueryData(key, data);
+        }
+      }
       toast.error(t`Error deleting reservation`);
-    }
+    },
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: ['reservations'] })
   });
 
   return (

@@ -55,18 +55,32 @@ export function WorklogCard({ worklog }: { worklog: Worklog }) {
   const [isEditing, setIsEditing] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
+  const { queryKey: worklogsKey } = worklogsQueryOptions(worklog.property_id);
+
   const updateMutation = useMutation({
     mutationFn: (message: string) =>
       updateWorklog(worklog.property_id, worklog.id, { message }),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries(
-        worklogsQueryOptions(worklog.property_id)
+    onMutate: async (message) => {
+      await queryClient.cancelQueries({ queryKey: worklogsKey });
+      const previous = queryClient.getQueryData<Worklog[]>(worklogsKey);
+      queryClient.setQueryData<Worklog[]>(worklogsKey, (entries) =>
+        entries?.map((entry) =>
+          entry.id === worklog.id
+            ? { ...entry, message, updated_at: new Date().toISOString() }
+            : entry
+        )
       );
       setIsEditing(false);
+      return { previous };
     },
-    onError: () => {
+    onError: (_error, _message, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(worklogsKey, context.previous);
+      }
+      setIsEditing(true);
       toast.error(t`Failed to update entry. Please try again.`);
-    }
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: worklogsKey })
   });
 
   const author = worklog.created_by;

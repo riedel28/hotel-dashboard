@@ -35,18 +35,29 @@ export function DeleteWorklogDialog({
   const { t } = useLingui();
   const queryClient = useQueryClient();
 
+  const { queryKey: worklogsKey } = worklogsQueryOptions(worklog.property_id);
+
   const deleteMutation = useMutation({
     mutationFn: () => deleteWorklog(worklog.property_id, worklog.id),
-    onSuccess: async () => {
-      onOpenChange(false);
-      await queryClient.invalidateQueries(
-        worklogsQueryOptions(worklog.property_id)
+    onMutate: async () => {
+      await queryClient.cancelQueries({ queryKey: worklogsKey });
+      const previous = queryClient.getQueryData<Worklog[]>(worklogsKey);
+      queryClient.setQueryData<Worklog[]>(worklogsKey, (entries) =>
+        entries?.filter((entry) => entry.id !== worklog.id)
       );
+      onOpenChange(false);
+      return { previous };
+    },
+    onSuccess: () => {
       toast.success(t`Entry was deleted`);
     },
-    onError: () => {
+    onError: (_error, _variables, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(worklogsKey, context.previous);
+      }
       toast.error(t`Failed to delete entry. Please try again.`);
-    }
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: worklogsKey })
   });
 
   return (
