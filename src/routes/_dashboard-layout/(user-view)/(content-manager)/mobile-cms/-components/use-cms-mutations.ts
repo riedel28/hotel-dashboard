@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { cmsReorder } from 'shared/cms-tree';
+import { cmsDescendantIds, cmsReorder } from 'shared/cms-tree';
 import type { MoveCmsNodeData } from 'shared/types/cms';
 import { toast } from 'sonner';
 
@@ -13,33 +13,22 @@ import {
   moveCmsNode,
   setCmsNodeVisibility
 } from '@/api/cms';
+import { optimisticUpdate } from '@/lib/optimistic';
 
 // The structural changes, applied at once (no Save button): create, move,
 // hide/show, duplicate and delete, each with its toasts. The form's own save
 // lives in the editor.
 //
-// Cache: visibility and reorders are optimistic (the eye or the row reacts
-// at once and rolls back on failure); the rest wait for the server. All
-// refetch the list afterwards.
+// Cache: visibility, reorders and deletes are optimistic (the tree reacts at
+// once and rolls back on failure); create and duplicate wait for server ids.
+// All refetch the list afterwards.
 export function useCmsMutations() {
   const { t } = useLingui();
   const queryClient = useQueryClient();
   const { queryKey } = cmsNodesQueryOptions;
   const refetch = () => queryClient.invalidateQueries({ queryKey });
-
-  const patchOptimistically = async (
-    update: (nodes: CmsNode[]) => CmsNode[]
-  ) => {
-    await queryClient.cancelQueries({ queryKey });
-    const previous = queryClient.getQueryData<CmsNode[]>(queryKey);
-    queryClient.setQueryData<CmsNode[]>(queryKey, (nodes) =>
-      nodes ? update(nodes) : nodes
-    );
-    return { previous };
-  };
-  const rollback = (context: { previous?: CmsNode[] } | undefined) => {
-    if (context?.previous) queryClient.setQueryData(queryKey, context.previous);
-  };
+  const patchOptimistically = (update: (nodes: CmsNode[]) => CmsNode[]) =>
+    optimisticUpdate(queryClient, queryKey, update);
 
   const create = useMutation({
     mutationFn: createCmsNode,
@@ -67,7 +56,7 @@ export function useCmsMutations() {
         );
       }),
     onError: (error, _variables, context) => {
-      rollback(context);
+      context?.rollback();
       toast.error(t`Failed to move the item`, { description: error.message });
     },
     onSettled: refetch
@@ -81,7 +70,7 @@ export function useCmsMutations() {
         nodes.map((n) => (n.id === id ? { ...n, hidden } : n))
       ),
     onError: (error, _variables, context) => {
-      rollback(context);
+      context?.rollback();
       toast.error(t`Failed to change the visibility`, {
         description: error.message
       });
@@ -103,12 +92,19 @@ export function useCmsMutations() {
 
   const remove = useMutation({
     mutationFn: (node: { id: number; title: string }) => deleteCmsNode(node.id),
+    onMutate: (node) =>
+      patchOptimistically((nodes) => {
+        const removed = new Set([node.id, ...cmsDescendantIds(nodes, node.id)]);
+        return nodes.filter((n) => !removed.has(n.id));
+      }),
     onSuccess: (_, node) => {
-      refetch();
       toast.success(t`“${node.title}” deleted`);
     },
-    onError: (error) =>
-      toast.error(t`Failed to delete the item`, { description: error.message })
+    onError: (error, _node, context) => {
+      context?.rollback();
+      toast.error(t`Failed to delete the item`, { description: error.message });
+    },
+    onSettled: refetch
   });
 
   return { create, move, setVisibility, duplicate, remove };

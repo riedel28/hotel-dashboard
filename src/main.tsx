@@ -14,7 +14,7 @@ import { ThemeProvider } from './components/theme-provider';
 
 import './globals.css';
 import { Toaster } from './components/ui/sonner';
-import { loadCatalog } from './i18n';
+import { initLocale } from './i18n';
 import { redactUrl } from './lib/analytics';
 import { createQueryClient } from './lib/query-client';
 // Import the generated route tree
@@ -81,15 +81,6 @@ function InnerApp() {
 }
 
 function App() {
-  const [ready, setReady] = React.useState(false);
-
-  React.useEffect(() => {
-    const locale = localStorage.getItem('locale') ?? 'en';
-    loadCatalog(locale).finally(() => setReady(true));
-  }, []);
-
-  if (!ready) return null;
-
   return (
     <I18nProvider i18n={i18n}>
       <ThemeProvider defaultTheme="system" storageKey="tanstack.theme">
@@ -107,11 +98,11 @@ const redactEvent = (event: BeforeSendEvent) => ({
   url: redactUrl(event.url)
 });
 
-const rootElement = document.getElementById('root')!;
-if (!rootElement.innerHTML) {
-  const root = ReactDOM.createRoot(rootElement);
+function mount() {
+  const rootElement = document.getElementById('root')!;
+  if (rootElement.innerHTML) return;
 
-  root.render(
+  ReactDOM.createRoot(rootElement).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>
         <App />
@@ -125,4 +116,11 @@ if (!rootElement.innerHTML) {
       {import.meta.env.PROD && <Analytics beforeSend={redactEvent} />}
     </StrictMode>
   );
+}
+
+const pendingLocale = initLocale();
+if (pendingLocale) {
+  void pendingLocale.finally(mount);
+} else {
+  mount();
 }

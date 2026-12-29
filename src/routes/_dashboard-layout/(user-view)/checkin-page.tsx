@@ -30,6 +30,7 @@ import {
   EmptyTitle
 } from '@/components/ui/empty';
 import { useDocumentTitle } from '@/hooks/use-document-title';
+import { optimisticUpdate } from '@/lib/optimistic';
 
 import { CheckinForm } from './checkin-page/-components/checkin-form';
 import { CheckinSkeleton } from './checkin-page/-components/checkin-skeleton';
@@ -92,12 +93,19 @@ function CheckinScreens() {
   );
   const { data } = useSuspenseQuery(queryOptions);
 
-  // Applied at once, apart from the form's Save.
+  // Applied at once, apart from the form's Save: flips immediately and rolls
+  // back if the server rejects it.
   const switching = useMutation({
     mutationFn: setCheckinEnabled,
+    onMutate: (enabled) =>
+      optimisticUpdate(queryClient, queryOptions.queryKey, (current) => ({
+        ...current,
+        enabled
+      })),
     onSuccess: (settings) =>
       queryClient.setQueryData(queryOptions.queryKey, settings),
-    onError: (error, enabled) => {
+    onError: (error, enabled, context) => {
+      context?.rollback();
       console.error('Failed to switch online check-in:', error);
       toast.error(
         enabled
@@ -105,7 +113,9 @@ function CheckinScreens() {
           : t`Failed to deactivate online check-in`,
         { description: error.message }
       );
-    }
+    },
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: queryOptions.queryKey })
   });
 
   if (!data.enabled) {

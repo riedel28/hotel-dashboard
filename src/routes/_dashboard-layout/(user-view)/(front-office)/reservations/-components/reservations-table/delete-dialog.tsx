@@ -1,10 +1,13 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Loader2Icon } from 'lucide-react';
-import type { Reservation } from 'shared/types/reservations';
+import type {
+  FetchReservationsResponse,
+  Reservation
+} from 'shared/types/reservations';
 import { toast } from 'sonner';
 
 import { client } from '@/api/client';
+import { reservationsListQueryKey } from '@/api/reservations';
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -15,6 +18,7 @@ import {
   AlertDialogTitle
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { optimisticUpdateQueries } from '@/lib/optimistic';
 import { reservationRoomLabel } from '@/lib/rooms';
 import { formatDate } from '@/utils/date';
 
@@ -58,18 +62,34 @@ export function DeleteDialog({
 
   const deleteReservationMutation = useMutation({
     mutationFn: () => deleteReservation(reservationId),
-    onSuccess: async () => {
-      // First close the modal
+    onMutate: async () => {
+      const rollback = await optimisticUpdateQueries<FetchReservationsResponse>(
+        queryClient,
+        reservationsListQueryKey,
+        (data) => {
+          const nextIndex = data.index.filter((r) => r.id !== reservationId);
+          if (nextIndex.length === data.index.length) return data;
+          const nextTotal = Math.max(0, data.total - 1);
+          return {
+            ...data,
+            index: nextIndex,
+            total: nextTotal,
+            page_count: Math.ceil(nextTotal / data.per_page)
+          };
+        }
+      );
       onOpenChange(false);
-
-      // Then update the table and show success message after the update
-      await queryClient.invalidateQueries({ queryKey: ['reservations'] });
-
+      return rollback;
+    },
+    onSuccess: () => {
       toast.success(t`The reservation ${reservationNr} has been deleted`);
     },
-    onError: () => {
+    onError: (_error, _variables, context) => {
+      context?.rollback();
       toast.error(t`Error deleting reservation`);
-    }
+    },
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: ['reservations'] })
   });
 
   return (
@@ -93,11 +113,7 @@ export function DeleteDialog({
           <Button
             variant="destructive"
             onClick={() => deleteReservationMutation.mutate()}
-            disabled={deleteReservationMutation.isPending}
           >
-            {deleteReservationMutation.isPending && (
-              <Loader2Icon className="animate-spin" />
-            )}
             <Trans>Delete</Trans>
           </Button>
         </AlertDialogFooter>
